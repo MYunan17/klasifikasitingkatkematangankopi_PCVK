@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dataset/
+model*.joblib
+metrics*.json
+detector.pt
+yolo11n-seg.pt
+detector_metrics.json
+runs/
+.claude/
+roboflow_export/
+detector/

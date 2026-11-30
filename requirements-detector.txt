@@ -1,0 +1,6 @@
+# Opsional: hanya untuk mode "Satu tandan" (deteksi per buah).
+# PyTorch dengan CUDA (sesuaikan versi CUDA dengan driver Anda), lalu Ultralytics:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+#   pip install -r requirements-detector.txt
+# Ultralytics berlisensi AGPL-3.0, perhatikan bila aplikasi ini dibagikan sebagai layanan.
+ultralytics>=8.3

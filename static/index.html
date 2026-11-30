@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopi Matang</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#F2F1EE; --card:#FFFFFF; --soft:#F7F6F3; --ink:#1B1612; --ink2:#6E675F; --ink3:#A8A199; --line:#E8E5DF;
+  --accent:#2A1B13; --on-accent:#FFFFFF; --focus:#3B5BFF;
+  --ok:#2F9E44; --mid:#E8890C; --hot:#D6342B;
+  --ok-bg:#E6F5E9; --mid-bg:#FDF0DC; --hot-bg:#FBE5E3;
+  --ok-fg:#1F6B2E; --mid-fg:#8A4F00; --hot-fg:#9A1F18;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#100F0E; --card:#1B1917; --soft:#232120; --ink:#F4F0EA; --ink2:#A39B91; --ink3:#6E675F; --line:#2D2A27;
+  --accent:#F4F0EA; --on-accent:#1B1612; --focus:#8EA2FF;
+  --ok:#5CCB73; --mid:#F5A73C; --hot:#F2675E;
+  --ok-bg:#16301C; --mid-bg:#33230C; --hot-bg:#3A1816;
+  --ok-fg:#9BE3AB; --mid-fg:#FAC77E; --hot-fg:#F9B1AC}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#100F0E; --card:#1B1917; --soft:#232120; --ink:#F4F0EA; --ink2:#A39B91; --ink3:#6E675F; --line:#2D2A27;
+  --accent:#F4F0EA; --on-accent:#1B1612; --focus:#8EA2FF;
+  --ok:#5CCB73; --mid:#F5A73C; --hot:#F2675E;
+  --ok-bg:#16301C; --mid-bg:#33230C; --hot-bg:#3A1816;
+  --ok-fg:#9BE3AB; --mid-fg:#FAC77E; --hot-fg:#F9B1AC}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);margin:0;padding:16px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+.app{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.side{background:var(--card);border-radius:24px;padding:20px 14px;position:sticky;top:16px;display:flex;flex-direction:column;gap:24px;min-height:calc(100vh - 48px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.02em;padding:0 8px}
+.mark{width:32px;height:32px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+.mark i{width:12px;height:12px;border-radius:50%;background:var(--hot);display:block}
+.nav{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-weight:600;color:var(--ink2);text-decoration:none;transition:background .12s,color .12s}
+.nav a:hover{background:var(--soft);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--soft);color:var(--ink)}
+.nav a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.view{display:flex;flex-direction:column;gap:16px;min-width:0}
+.view[hidden]{display:none}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.danger{background:var(--hot-bg);color:var(--hot-fg)}
+.card p{margin:0 0 10px;color:var(--ink2)}
+.card p:last-child{margin-bottom:0}
+.card a{color:var(--focus)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.flow li{background:var(--soft);border-radius:16px;padding:14px}
+.flow small{font:500 12px var(--mono);color:var(--ink3)}
+.flow b{display:block;font-weight:700;margin:2px 0 4px}
+.flow span{font-size:13px;color:var(--ink2)}
+.tblw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:600;color:var(--ink2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .n{text-align:right;font:500 13px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td.dg{font-weight:700;background:var(--soft)}
+.cbar{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.cbar i{display:block;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.cbar u{display:block;height:100%;border-radius:5px;text-decoration:none}
+.cbar em{font:500 12px var(--mono);font-style:normal;text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.kpis div{background:var(--soft);border-radius:14px;padding:12px}
+.kpis b{display:block;font:800 22px/1.1 var(--sans);letter-spacing:-.03em}
+.kpis small{color:var(--ink2);font-size:12px}
+.ul{margin:0;padding-left:18px;color:var(--ink2)}
+.ul li{margin:4px 0}
+.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.model{margin-top:auto;background:var(--soft);border-radius:16px;padding:14px}
+.model small{display:block;color:var(--ink2);font-size:12px}
+.model b{font:800 28px/1.1 var(--sans);letter-spacing:-.03em;display:block;margin:2px 0}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:8px 8px 0}
+h1{font:800 clamp(26px,3.4vw,36px)/1.1 var(--sans);letter-spacing:-.035em;margin:0}
+.top p{margin:4px 0 0;color:var(--ink2)}
+.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:14px;padding:12px 20px;font:700 14px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,.stage:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.banner{background:var(--mid-bg);color:var(--mid-fg);border-radius:16px;padding:12px 16px;font-weight:500}
+.banner[hidden]{display:none}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border-radius:24px;padding:20px}
+.card h2{font:700 15px var(--sans);margin:0 0 14px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 span{font:500 12px var(--sans);color:var(--ink3)}
+.stage{position:relative;border-radius:18px;background:var(--soft);min-height:300px;display:grid;place-items:center;overflow:hidden;cursor:pointer;text-align:center;padding:24px}
+.stage::before,.stage::after{content:"";position:absolute;width:28px;height:28px;border:3px solid var(--ink3);transition:border-color .2s}
+.stage::before{top:14px;left:14px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.stage::after{bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.stage:hover::before,.stage:hover::after,.stage.on::before,.stage.on::after{border-color:var(--ink)}
+.stage strong{display:block;font-weight:700;font-size:16px;margin-top:10px}
+.stage span{color:var(--ink2);font-size:13px}
+.stage .ic{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto}
+.stage .ic svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stage img{max-height:260px;max-width:100%;border-radius:12px;display:block;position:relative}
+.beam{position:absolute;left:0;right:0;top:0;height:3px;background:var(--focus);box-shadow:0 0 24px 6px var(--focus);opacity:0;pointer-events:none}
+.stage.scan .beam{opacity:.9;animation:sweep .9s ease-in-out}
+@keyframes sweep{from{top:0}to{top:100%}}
+.samples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;color:var(--ink2);font-size:13px}
+.chip{display:flex;align-items:center;gap:8px;border:0;background:var(--soft);color:var(--ink);padding:7px 14px 7px 8px;border-radius:99px;font:600 13px var(--sans);cursor:pointer}
+.chip:hover{background:var(--line)}
+.chip img{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}
+.credit{font-size:12px;color:var(--ink3);margin:10px 0 0}
+.gauge{position:relative;width:180px;height:180px;margin:0 auto}
+.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
+.gauge circle{fill:none;stroke-width:14;stroke-linecap:round}
+.gauge .trk{stroke:var(--soft);stroke-dasharray:254 339}
+.gauge .val{stroke:var(--ink3);stroke-dasharray:0 339;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.gauge.mentah .val{stroke:var(--ok)}.gauge.cukup_matang .val{stroke:var(--mid)}.gauge.matang .val{stroke:var(--hot)}
+.gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gc b{font:800 40px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.gc small{font-size:12px;color:var(--ink2);margin-top:2px}
+.tag{display:block;width:max-content;max-width:100%;margin:6px auto 0;font:800 20px var(--sans);letter-spacing:-.02em;padding:6px 18px;border-radius:99px;background:var(--soft);color:var(--ink2)}
+.tag.mentah{background:var(--ok-bg);color:var(--ok-fg)}.tag.cukup_matang{background:var(--mid-bg);color:var(--mid-fg)}.tag.matang{background:var(--hot-bg);color:var(--hot-fg)}
+.hint{text-align:center;color:var(--ink2);margin:10px 0 0}
+.votes{text-align:center;font:12px var(--mono);color:var(--ink3);margin:4px 0 0;min-height:18px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:20px minmax(0,1fr) 52px;gap:10px;align-items:center;font:500 12px var(--mono)}
+.bar span{color:var(--ink2)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i u{display:block;height:100%;width:0;border-radius:4px;text-decoration:none;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.mt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mt div{background:var(--soft);border-radius:14px;padding:12px}
+.mt b{display:block;font:800 22px/1.1 var(--sans);letter-spacing:-.03em}
+.mt small{color:var(--ink2);font-size:12px}
+.mode{margin-bottom:14px}
+.mode[hidden]{display:none}
+.mode .sw2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:14px;padding:4px}
+.mode button{border:0;background:transparent;color:var(--ink2);padding:8px 10px;border-radius:10px;font:700 13px var(--sans);cursor:pointer}
+.mode button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mode p{margin:8px 2px 0;font-size:12px;color:var(--ink2)}
+.card[hidden]{display:none}
+.ov{position:relative;display:inline-block;line-height:0;max-width:100%}
+.ov img{max-height:380px;max-width:100%;border-radius:12px;display:block}
+.ov svg{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
+.ov polygon{fill-opacity:.22;stroke-width:2;vector-effect:non-scaling-stroke}
+.ov polygon.mentah{fill:var(--ok);stroke:var(--ok)}
+.ov polygon.cukup_matang{fill:var(--mid);stroke:var(--mid)}
+.ov polygon.matang{fill:var(--hot);stroke:var(--hot)}
+.ov polygon.none{fill:var(--ink3);stroke:var(--ink3)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:12px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ov .num{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font:700 12px/1 var(--sans);color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;transition:transform .12s}
+.ov .num.mentah{background:var(--ok)}
+.ov .num.cukup_matang{background:var(--mid)}
+.ov .num.matang{background:var(--hot)}
+.ov .num.none{background:var(--ink3)}
+.ov .num.hl{transform:translate(-50%,-50%) scale(1.35);z-index:2}
+.ov polygon.hl{fill-opacity:.55;stroke-width:3.5}
+.frs{margin:0;padding:0;list-style:none}
+.frs li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid var(--line);font-size:13px;border-radius:8px}
+.frs li:hover{background:var(--soft)}
+.frs li:first-child{border-top:0}
+.frs .no{width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font:700 12px/1 var(--sans);color:#fff;flex:none}
+.frs .no.mentah{background:var(--ok)}
+.frs .no.cukup_matang{background:var(--mid)}
+.frs .no.matang{background:var(--hot)}
+.frs .no.none{background:var(--ink3)}
+.frs .sw{width:24px;height:24px;border-radius:8px}
+.frs .nm{flex:1;min-width:0;font-weight:600}
+.frs .cf{font:12px var(--mono);color:var(--ink3)}
+.frs .more{color:var(--ink2);justify-content:center}
+.hist{margin:0;padding:0;list-style:none}
+.hist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0;padding-top:0}
+.sw{width:36px;height:36px;border-radius:12px;flex:none}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{color:var(--ink3);font:12px var(--mono)}
+.tg{font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;flex:none}
+.empty{color:var(--ink2);display:block !important;border:0 !important;padding:0 !important}
+@media (max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;min-height:0;flex-direction:row;align-items:center;padding:12px 14px;border-radius:20px;gap:12px}.model{display:none}.nav{flex-direction:row;margin-left:auto}.nav a{padding:8px}.nav a span{display:none}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.flow{grid-template-columns:minmax(0,1fr)}.cbar{grid-template-columns:90px minmax(0,1fr) 60px}}
+@media (max-width:480px){.brand span:last-child{display:none}.mt{grid-template-columns:minmax(0,1fr)}.stage{min-height:240px}}
+@media (prefers-reduced-motion:reduce){.stage.scan .beam{animation:none;opacity:0}.gauge .val,.bar i u{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><span class="mark"><i></i></span><span>Kopi Matang</span></div>
+  <ul class="nav">
+    <li><a href="#pindai" aria-label="Pindai" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></svg><span>Pindai</span></a></li>
+    <li><a href="#riwayat" aria-label="Riwayat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Riwayat</span></a></li>
+    <li><a href="#dataset" aria-label="Dataset"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Dataset</span></a></li>
+    <li><a href="#metode" aria-label="Metode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Metode</span></a></li>
+  </ul>
+  <div class="model"><small>Akurasi uji, rata-rata per kelas</small><b id="sideacc">-</b><small id="sidemeta">Memuat model...</small></div>
+</aside>
+
+<main class="main">
+<div class="view" id="v-pindai">
+  <div class="top">
+    <div><h1>Pindai buah kopi</h1><p>Unggah foto, hasilnya muncul dalam sekejap.</p></div>
+    <button class="btn" id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Unggah foto</button>
+  </div>
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h2>Foto buah <span>JPG atau PNG, maks 5 MB</span></h2>
+        <!-- MODE TANDAN (dinonaktifkan sementara). Hapus tanda komentar ini untuk mengaktifkan pilihan Satu buah / Satu tandan.
+        <div class="mode" id="kind" hidden>
+          <div class="sw2"><button data-kind="buah" class="on">Satu buah</button><button data-kind="tandan">Satu tandan</button></div>
+          <p id="kinddesc"></p>
+        </div>
+        -->
+        <label class="stage" id="stage" tabindex="0" for="file"><div class="beam"></div>
+          <div id="stagein"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/></svg></div><strong>Seret foto ke sini</strong><span>atau klik untuk memilih dari perangkat</span></div>
+        </label>
+        <input id="file" type="file" accept="image/*" hidden>
+        <div class="samples">Coba contoh foto
+          <button class="chip" data-src="/samples/mentah.jpg"><img src="/samples/mentah.jpg" alt="">Contoh 1</button>
+          <button class="chip" data-src="/samples/cukup_matang.jpg"><img src="/samples/cukup_matang.jpg" alt="">Contoh 2</button>
+          <button class="chip" data-src="/samples/matang.jpg"><img src="/samples/matang.jpg" alt="">Contoh 3</button>
+          <!-- MODE TANDAN (nonaktif)
+          <button class="chip" data-src="/samples/tandan.jpg" data-kind="tandan" id="tandanchip" hidden><img src="/samples/tandan.jpg" alt="">Contoh tandan</button>
+          -->
+        </div>
+        <!-- MODE TANDAN (nonaktif)
+        <div class="legend" id="legend" hidden><span><i style="background:var(--ok)"></i>Mentah</span><span><i style="background:var(--mid)"></i>Cukup matang</span><span><i style="background:var(--hot)"></i>Matang</span><span><i style="background:var(--ink3)"></i>Tidak dikenali</span></div>
+        -->
+        <p class="credit">Contoh diambil dari data uji dataset ciencia-cafeto (CC BY 4.0), dipilih yang terklasifikasi benar.</p>
+      </div>
+      <div class="card">
+        <h2>Riwayat <span>Disimpan di browser ini</span></h2>
+        <ul class="hist" id="hist"><li class="empty">Belum ada hasil.</li></ul>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card" aria-live="polite">
+        <h2>Hasil</h2>
+        <div class="gauge" id="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="54"/><circle class="val" id="val" cx="60" cy="60" r="54"/></svg>
+          <div class="gc"><b id="pct">-</b><small id="gl">keyakinan</small></div></div>
+        <span class="tag" id="tag">Belum ada foto</span>
+        <p class="hint" id="hint">Pilih foto atau salah satu contoh.</p>
+        <p class="votes" id="votes"></p>
+      </div>
+      <!-- MODE TANDAN (nonaktif)
+      <div class="card" id="fruitsCard" hidden>
+        <h2>Buah terdeteksi <span id="ftotal">-</span></h2>
+        <ul class="frs" id="frs"></ul>
+      </div>
+      -->
+      <div class="card" id="colorCard">
+        <h2>Warna rata-rata <span id="vpx">-</span></h2>
+        <div class="bars">
+          <div class="bar"><span>R</span><i><u id="br" style="background:#E5484D"></u></i><em id="er">-</em></div>
+          <div class="bar"><span>G</span><i><u id="bg" style="background:#30A46C"></u></i><em id="eg">-</em></div>
+          <div class="bar"><span>B</span><i><u id="bb" style="background:#3E63DD"></u></i><em id="eb">-</em></div>
+          <div class="bar"><span>H</span><i><u id="bh" style="background:var(--ink)"></u></i><em id="eh">-</em></div>
+          <div class="bar"><span>S</span><i><u id="bs" style="background:var(--ink)"></u></i><em id="es">-</em></div>
+          <div class="bar"><span>V</span><i><u id="bv" style="background:var(--ink)"></u></i><em id="ev">-</em></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Model <span id="mhead">KNN dan PCA</span></h2>
+        <div class="mode" id="mode" hidden>
+          <div class="sw2"><button data-mode="standar" class="on">Standar</button><button data-mode="jurnal">Jurnal</button></div>
+          <p id="modedesc"></p>
+        </div>
+        <div class="mt"><div><b id="mn">-</b><small>gambar latih</small></div><div><b id="mp">-</b><small>komponen PCA</small></div><div><b id="mk">-</b><small>tetangga</small></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="v-riwayat" hidden>
+  <div class="top">
+    <div><h1>Riwayat</h1><p>Hasil analisis di browser ini. Fotonya tidak disimpan, hanya hasilnya.</p></div>
+    <button class="btn ghost" id="clearhist" type="button">Hapus riwayat</button>
+  </div>
+  <div class="card">
+    <h2>Semua hasil <span id="histcount">0 hasil</span></h2>
+    <ul class="hist" id="hist2"><li class="empty">Belum ada hasil.</li></ul>
+  </div>
+</div>
+
+<div class="view" id="v-dataset" hidden>
+  <div class="top"><div><h1>Dataset</h1><p>Data yang dipakai untuk melatih dan menguji model.</p></div></div>
+  <div class="card">
+    <h2>Sumber</h2>
+    <p>Coffee Fruit Maturity (versi 2) dari ciencia-cafeto di Roboflow Universe: foto buah kopi arabika di kebun dengan label poligon untuk tiap buah. Lisensi CC BY 4.0.</p>
+    <p><a href="https://universe.roboflow.com/ciencia-cafeto/coffee-fruit-maturity-befkg" target="_blank" rel="noopener">Buka dataset di Roboflow</a></p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Kelas asli dan pemetaannya</h2>
+      <div class="tblw"><table class="tbl">
+        <thead><tr><th>Di dataset</th><th>Dipakai sebagai</th></tr></thead>
+        <tbody>
+          <tr><td>unripe</td><td>Mentah</td></tr>
+          <tr><td>semi_ripe</td><td>Cukup matang</td></tr>
+          <tr><td>ripe</td><td>Matang</td></tr>
+          <tr><td>overripe</td><td>dilewati</td></tr>
+          <tr><td>dry</td><td>dilewati</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:10px">Jurnal memakai tiga kelas, jadi buah terlalu matang dan kering tidak dipakai untuk melatih KNN.</p>
+    </div>
+    <div class="card">
+      <h2>Potongan buah yang dipakai <span id="dsTotal">-</span></h2>
+      <div id="dsBars"></div>
+      <p id="dsNote" style="margin-top:10px"></p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Pembagian data</h2>
+    <div class="tblw"><table class="tbl">
+      <thead><tr><th>Folder</th><th class="n">Foto</th><th class="n">Potongan buah</th><th>Dipakai untuk</th></tr></thead>
+      <tbody>
+        <tr><td>train</td><td class="n">1.971</td><td class="n">24.013</td><td>Melatih KNN dan PCA (dibatasi per kelas). 657 foto asli, masing-masing 3 versi augmentasi.</td></tr>
+        <tr><td>valid</td><td class="n">190</td><td class="n">2.691</td><td>Menguji KNN.</td></tr>
+        <tr><td>test</td><td class="n">93</td><td class="n">1.320</td><td>Menguji KNN.</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:10px">Folder train berisi hasil augmentasi (geser dan paparan cahaya), jadi data uji sengaja diambil dari folder lain supaya salinan foto yang sama tidak bocor ke pengujian.</p>
+  </div>
+  <div class="card">
+    <h2>Praproses</h2>
+    <ul class="ul">
+      <li>Tiap buah dipotong sesuai poligon labelnya, dengan margin 5%.</li>
+      <li>Piksel di luar poligon diganti abu-abu netral, jadi yang terbaca hanya buahnya.</li>
+      <li>Potongan yang lebih kecil dari 32 piksel dibuang.</li>
+      <li>Saat fitur diambil, gambar diperkecil ke sisi terpanjang 200 piksel.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="view" id="v-metode" hidden>
+  <div class="top"><div><h1>Metode</h1><p>Cara aplikasi ini menentukan tingkat kematangan buah kopi.</p></div></div>
+  <div class="card">
+    <h2>Alur <span>mengikuti Raysyah dkk., JSiI 2021</span></h2>
+    <ol class="flow">
+      <li><small>1</small><b>Pisahkan buah</b><span>Buah dipisahkan dari latar lewat mask warna (Standar) atau ambang Otsu (Jurnal).</span></li>
+      <li><small>2</small><b>Ukur warna</b><span>Rata-rata dan sebaran RGB dan HSV buah.</span></li>
+      <li><small>3</small><b>Ringkas dengan PCA</b><span>Fitur dipadatkan ke beberapa komponen utama.</span></li>
+      <li><small>4</small><b>Pilih dengan KNN</b><span>Tiga contoh terdekat (K = 3) memberi suara.</span></li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Dua varian</h2>
+    <div class="tblw"><table class="tbl">
+      <thead><tr><th></th><th>Standar</th><th>Jurnal</th></tr></thead>
+      <tbody>
+        <tr><td>Pemisahan buah</td><td>Mask HSV (saturasi dan terang)</td><td>Grayscale, ambang Otsu, morfologi</td></tr>
+        <tr><td>Fitur</td><td>12: rata-rata dan simpangan baku R, G, B, S, V, ditambah sin dan cos hue</td><td>7: rata-rata R, G, B, H, S, V, dan Area</td></tr>
+        <tr><td>PCA</td><td>95% varians</td><td>2 komponen</td></tr>
+        <tr><td>KNN</td><td>K = 3, Euclidean</td><td>K = 3, Euclidean</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div id="mtModels" class="view"></div>
+  <!-- MODE TANDAN (nonaktif)
+  <div class="card">
+    <h2>Mode tandan <span>deteksi tiap buah</span></h2>
+    <p>Foto dengan banyak buah diproses dulu oleh detektor YOLO segmentasi (deep learning, satu kelas "buah"). Tiap buah yang ditemukan dipotong sesuai maskernya, lalu diklasifikasikan oleh KNN dan PCA yang sama dengan mode satu buah.</p>
+    <div id="mtDetector"></div>
+  </div>
+  -->
+  <div class="card">
+    <h2>Batasan</h2>
+    <ul class="ul">
+      <li>Pencahayaan sangat memengaruhi warna. Foto di cahaya alami dengan buah memenuhi bingkai.</li>
+      <li>Kelas cukup matang paling sulit dibedakan dari matang.</li>
+      <li>Buah kering atau terlalu matang tetap diberi salah satu dari tiga label.</li>
+      <li>Keyakinan adalah porsi suara tiga tetangga (33%, 67%, atau 100%), bukan probabilitas sebenarnya.</li>
+      <li>Angka 97,77% di jurnal diuji pada 45 gambar dengan latar yang diganti manual, jadi tidak bisa dibandingkan langsung dengan angka di sini.</li>
+    </ul>
+  </div>
+</div>
+</main>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var NAMES={mentah:'Mentah',cukup_matang:'Cukup matang',matang:'Matang'};
+var HINTS={mentah:'Belum siap. Tunggu beberapa hari lagi.',cukup_matang:'Hampir siap. Pantau dalam beberapa hari.',matang:'Siap dipanen.'};
+var TONE={mentah:'ok',cukup_matang:'mid',matang:'hot'};
+var hist=[];
+try{hist=JSON.parse(localStorage.getItem('kopi-hist3')||'[]')}catch(e){}
+
+function setBar(k,v,max,txt){$('b'+k).style.width=Math.round(v/max*100)+'%';$('e'+k).textContent=txt}
+function clearView(label,hint){
+  $('gauge').className='gauge';$('val').style.strokeDasharray='0 339';$('pct').textContent='-';
+  var t=$('tag');t.className='tag';t.textContent=label;$('hint').textContent=hint;$('votes').textContent='';
+  ['r','g','b','h','s','v'].forEach(function(k){setBar(k,0,1,'-')});$('vpx').textContent='-'}
+function showResult(d){
+  var cls=d.label||'';
+  $('gauge').className='gauge '+cls;$('val').style.strokeDasharray=(d.confidence*254).toFixed(1)+' 339';
+  $('pct').textContent=Math.round(d.confidence*100)+'%';
+  var t=$('tag');t.className='tag '+cls;t.textContent=d.label_name;
+  $('hint').textContent=d.unknown?'Tidak mirip buah kopi di data latih. Coba foto yang lebih jelas.':HINTS[cls];
+  $('votes').textContent=d.k+' tetangga: '+Object.keys(NAMES).map(function(c){return NAMES[c].toLowerCase()+' '+(d.votes[c]||0)}).join(' · ');
+  setBar('r',d.mean_rgb[0],255,d.mean_rgb[0]);setBar('g',d.mean_rgb[1],255,d.mean_rgb[1]);setBar('b',d.mean_rgb[2],255,d.mean_rgb[2]);
+  setBar('h',d.mean_hsv[0],360,Math.round(d.mean_hsv[0])+'°');setBar('s',d.mean_hsv[1],100,Math.round(d.mean_hsv[1])+'%');setBar('v',d.mean_hsv[2],100,Math.round(d.mean_hsv[2])+'%');
+  $('vpx').textContent=d.pixels+' piksel'}
+function fillHist(ul,items){
+  ul.innerHTML='';
+  if(!items.length){var e=document.createElement('li');e.className='empty';e.textContent='Belum ada hasil.';ul.appendChild(e);return}
+  items.forEach(function(x){
+    var k=TONE[x.c]||'ok',li=document.createElement('li');
+    var sw=document.createElement('span');sw.className='sw';sw.style.background='rgb('+x.rgb.join(',')+')';
+    var nm=document.createElement('div');nm.className='nm';var b=document.createElement('b');b.textContent=x.n;var s=document.createElement('small');
+    s.textContent=x.ts?new Date(x.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):x.t;nm.append(b,s);
+    var tg=document.createElement('span');tg.className='tg';tg.textContent=x.l;tg.style.background='var(--'+k+'-bg)';tg.style.color='var(--'+k+'-fg)';
+    li.append(sw,nm,tg);ul.appendChild(li)})}
+function render(){
+  fillHist($('hist'),hist.slice(0,5));fillHist($('hist2'),hist);
+  $('histcount').textContent=hist.length+' hasil'}
+function record(name,d){
+  if(d.unknown)return;
+  hist.unshift({n:name+(d.mode==='jurnal'?' (jurnal)':''),c:d.label,l:d.label_name,rgb:d.mean_rgb,ts:Date.now(),t:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
+  hist=hist.slice(0,50);try{localStorage.setItem('kopi-hist3',JSON.stringify(hist))}catch(e){}render()}
+var clearTimer=null;
+function disarmClear(){var b=$('clearhist');clearTimeout(clearTimer);clearTimer=null;b.textContent='Hapus riwayat';b.className='btn ghost'}
+$('clearhist').addEventListener('click',function(){
+  if(!hist.length)return;
+  if(!clearTimer){this.textContent='Yakin? Klik lagi untuk menghapus';this.className='btn danger';clearTimer=setTimeout(disarmClear,3500);return}
+  hist=[];try{localStorage.removeItem('kopi-hist3')}catch(e){}
+  disarmClear();render()});
+
+var VIEWS=['pindai','riwayat','dataset','metode'],infoLoaded=false;
+function fmt(n){return Number(n).toLocaleString('id-ID')}
+function pct(x){return (x*100).toFixed(2).replace('.',',')+'%'}
+function route(){
+  var v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='pindai';
+  VIEWS.forEach(function(n){$('v-'+n).hidden=n!==v});
+  document.querySelectorAll('.nav a').forEach(function(a){
+    if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if((v==='dataset'||v==='metode')&&!infoLoaded){
+    infoLoaded=true;
+    fetch('/api/info').then(function(r){return r.json()}).then(function(d){renderDataset(d);renderMetode(d)}).catch(function(){infoLoaded=false})}
+  window.scrollTo(0,0)}
+function renderDataset(d){
+  var m=d.models.standar||d.models.jurnal;if(!m)return;
+  var cls=['mentah','cukup_matang','matang'],cc=m.class_counts,tot=0,mx=0;
+  cls.forEach(function(c){tot+=cc[c];mx=Math.max(mx,cc[c])});
+  var col={mentah:'var(--ok)',cukup_matang:'var(--mid)',matang:'var(--hot)'};
+  $('dsTotal').textContent=fmt(tot)+' potongan';
+  $('dsBars').innerHTML=cls.map(function(c){
+    return '<div class="cbar"><span>'+NAMES[c]+'</span><i><u style="width:'+Math.max(2,cc[c]/mx*100).toFixed(1)+'%;background:'+col[c]+'"></u></i><em>'+fmt(cc[c])+'</em></div>'}).join('');
+  $('dsNote').textContent='Kelas mentah jauh lebih banyak. Saat melatih, sampel dibatasi '+fmt(m.max_per_class)+' per kelas supaya KNN tidak condong ke mentah. '+fmt(m.skipped_images)+' potongan dilewati karena buahnya tidak terbaca.'}
+function renderMetode(d){
+  var host=$('mtModels'),cls=['mentah','cukup_matang','matang'];host.innerHTML='';
+  ['standar','jurnal'].forEach(function(p){
+    var m=d.models[p];if(!m)return;
+    var rows=m.confusion_matrix.map(function(r,i){
+      return '<tr><td>'+NAMES[cls[i]]+'</td>'+r.map(function(v,j){return '<td class="n'+(i===j?' dg':'')+'">'+fmt(v)+'</td>'}).join('')+'<td class="n">'+Math.round(m.recall[cls[i]]*100)+'%</td></tr>'}).join('');
+    var card=document.createElement('div');card.className='card';
+    card.innerHTML='<h2>Hasil uji varian '+(p==='standar'?'Standar':'Jurnal')+' <span>'+fmt(m.n_test_eval)+' potongan uji</span></h2>'
+      +'<div class="kpis"><div><b>'+pct(m.accuracy)+'</b><small>akurasi biasa</small></div><div><b>'+pct(m.balanced_accuracy)+'</b><small>rata-rata per kelas</small></div><div><b>'+m.n_components+'</b><small>komponen PCA, varians '+Math.round(m.explained_variance*100)+'%</small></div></div>'
+      +'<div class="tblw"><table class="tbl"><thead><tr><th>Asli / prediksi</th>'+cls.map(function(c){return '<th class="n">'+NAMES[c]+'</th>'}).join('')+'<th class="n">Recall</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    host.appendChild(card)});
+  var dt=d.detector,el=$('mtDetector');
+  if(el)el.innerHTML=dt
+    ?'<div class="kpis"><div><b>'+dt.test.precision.toFixed(2).replace('.',',')+'</b><small>presisi</small></div><div><b>'+dt.test.recall.toFixed(3).replace('.',',')+'</b><small>recall</small></div><div><b>'+dt.test.map50_box.toFixed(3).replace('.',',')+'</b><small>mAP50 kotak</small></div><div><b>'+dt.test.map50_mask.toFixed(3).replace('.',',')+'</b><small>mAP50 mask</small></div></div><p>Dilatih '+dt.epochs+' epoch dari '+dt.model.replace('.pt','')+' pada '+fmt(dt.images.train)+' foto latih, diuji pada '+fmt(dt.images.test)+' foto.</p>'
+    :'<p>Detektor belum dilatih.</p>'}
+window.addEventListener('hashchange',route);
+
+var busy=false,mode='standar',models={},last=null;
+var MODEDESC={standar:'Mask warna HSV, 12 fitur RGB dan HSV, PCA 95% varians.',jurnal:'Meniru jurnal: segmentasi Otsu, fitur RGB, HSV, dan Area, PCA 2 komponen.'};
+function showModel(){
+  var m=models[mode];if(!m)return;
+  $('sideacc').textContent=m.test_accuracy!=null?(m.test_accuracy*100).toFixed(2).replace('.',',')+'%':'-';
+  $('sidemeta').textContent='KNN K = '+m.k+', PCA '+m.n_components+' komponen';
+  $('mn').textContent=m.n_samples;$('mp').textContent=m.n_components;$('mk').textContent=m.k;
+  $('mhead').textContent='Varians PCA '+Math.round(m.explained_variance*100)+'%';
+  $('modedesc').textContent=MODEDESC[mode]||'';
+  document.querySelectorAll('#mode button').forEach(function(b){b.classList.toggle('on',b.dataset.mode===mode)})}
+var KINDDESC={buah:'Foto satu buah, dekat dan jelas.',tandan:'Foto banyak buah sekaligus. Tiap buah dideteksi lalu diklasifikasikan sendiri.'};
+var kind='buah',hasDetector=false;
+function showKind(){
+  if(!$('kind'))return;
+  $('kinddesc').textContent=KINDDESC[kind];
+  document.querySelectorAll('#kind button').forEach(function(b){b.classList.toggle('on',b.dataset.kind===kind)});
+  $('fruitsCard').hidden=kind!=='tandan';$('colorCard').hidden=kind==='tandan';$('legend').hidden=kind!=='tandan';
+  $('gl').textContent=kind==='tandan'?'dari semua buah':'keyakinan'}
+function showImage(url,fruits){
+  var host=$('stagein');host.innerHTML='';
+  if(!url)return;
+  var ov=document.createElement('div');ov.className='ov';
+  var im=new Image();im.src=url;im.alt='Foto yang dianalisis';ov.appendChild(im);
+  if(fruits&&fruits.length){
+    var NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('viewBox','0 0 1 1');svg.setAttribute('preserveAspectRatio','none');
+    fruits.forEach(function(f,i){var p=document.createElementNS(NS,'polygon');
+      p.setAttribute('points',f.polygon.map(function(q){return q[0]+','+q[1]}).join(' '));
+      p.setAttribute('class',f.label||'none');p.setAttribute('data-i',i);svg.appendChild(p)});
+    ov.appendChild(svg);
+    fruits.forEach(function(f,i){
+      var cx=0,cy=0;f.polygon.forEach(function(q){cx+=q[0];cy+=q[1]});
+      var b=document.createElement('span');b.className='num '+(f.label||'none');b.setAttribute('data-i',i);b.textContent=i+1;
+      b.style.left=(cx/f.polygon.length*100)+'%';b.style.top=(cy/f.polygon.length*100)+'%';ov.appendChild(b)})}
+  host.appendChild(ov)}
+function highlight(i,on){
+  $('stagein').querySelectorAll('[data-i="'+i+'"]').forEach(function(el){el.classList.toggle('hl',on)})}
+function sortFruits(fs){
+  return fs.slice().sort(function(a,b){
+    var ay=(a.box[1]+a.box[3])/2,by=(b.box[1]+b.box[3])/2,ax=(a.box[0]+a.box[2])/2,bx=(b.box[0]+b.box[2])/2;
+    return (Math.round(ay*6)-Math.round(by*6))||(ax-bx)})}
+var ORDER=['matang','cukup_matang','mentah'];
+function topClass(d){
+  var known=ORDER.reduce(function(a,c){return a+d.summary[c]},0);
+  var top=ORDER.slice().sort(function(a,b){return d.summary[b]-d.summary[a]})[0];
+  return {known:known,top:top}}
+function showDetect(d){
+  var tc=topClass(d),cls=tc.known?tc.top:'',share=tc.known?d.summary[tc.top]/d.total:0;
+  $('gauge').className='gauge '+cls;$('val').style.strokeDasharray=(share*254).toFixed(1)+' 339';
+  $('pct').textContent=Math.round(share*100)+'%';
+  var t=$('tag');t.className='tag '+cls;t.textContent=tc.known?'Sebagian besar '+NAMES[tc.top].toLowerCase():'Tidak dikenali';
+  $('hint').textContent=d.total+' buah terdeteksi. '+(tc.known?HINTS[tc.top]:'Tidak ada yang mirip data latih.');
+  $('votes').textContent=ORDER.map(function(c){return NAMES[c].toLowerCase()+' '+d.summary[c]}).join(' · ')+(d.summary.tidak_dikenali?' · tidak dikenali '+d.summary.tidak_dikenali:'');
+  $('ftotal').textContent=d.total+' buah';
+  var ul=$('frs');ul.innerHTML='';
+  d.fruits.forEach(function(f,i){
+    var li=document.createElement('li'),sw=document.createElement('span');sw.className='sw';sw.style.background='rgb('+f.mean_rgb.join(',')+')';
+    var no=document.createElement('span');no.className='no '+(f.label||'none');no.textContent=i+1;
+    var nm=document.createElement('span');nm.className='nm';nm.textContent='Buah '+(i+1);
+    li.addEventListener('mouseenter',function(){highlight(i,true)});li.addEventListener('mouseleave',function(){highlight(i,false)});
+    var tg=document.createElement('span');tg.className='tg';tg.textContent=f.label_name;
+    var k=f.label?TONE[f.label]:null;
+    if(k){tg.style.background='var(--'+k+'-bg)';tg.style.color='var(--'+k+'-fg)'}else{tg.style.background='var(--soft)';tg.style.color='var(--ink2)'}
+    var cf=document.createElement('span');cf.className='cf';cf.textContent=f.label?Math.round(f.confidence*100)+'%':'-';
+    li.append(no,sw,nm,tg,cf);ul.appendChild(li)})}
+function recordDetect(name,d){
+  var tc=topClass(d);if(!tc.known)return;
+  var rgb=[0,0,0],n=0;d.fruits.forEach(function(f){if(f.label){n++;for(var i=0;i<3;i++)rgb[i]+=f.mean_rgb[i]}});
+  record(name+' · '+d.total+' buah',{unknown:false,mode:d.mode,label:tc.top,label_name:NAMES[tc.top],mean_rgb:rgb.map(function(v){return Math.round(v/n)})})}
+function analyze(blob,name,previewUrl){
+  if(busy)return;busy=true;
+  var url=previewUrl||(last&&last.url)||null;
+  last={blob:blob,name:name,url:url};
+  var stage=$('stage'),tandan=kind==='tandan';
+  showImage(url,null);
+  $('hint').textContent='Menganalisis...';
+  stage.classList.remove('scan');void stage.offsetWidth;stage.classList.add('scan');
+  var fd=new FormData();fd.append('file',blob,name);
+  var wait=new Promise(function(r){setTimeout(r,650)});
+  var req=fetch((tandan?'/api/detect':'/api/predict')+'?mode='+mode,{method:'POST',body:fd}).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})}).catch(function(){return {ok:false,j:{detail:'Tidak bisa menghubungi server.'}}});
+  Promise.all([req,wait]).then(function(res){
+    busy=false;var r=res[0];
+    if(!r.ok){clearView('Gagal',typeof r.j.detail==='string'?r.j.detail:'Foto tidak bisa diproses.');return}
+    if(tandan){r.j.fruits=sortFruits(r.j.fruits);showDetect(r.j);showImage(url,r.j.fruits);recordDetect(name,r.j)}
+    else{showResult(r.j);record(name,r.j)}})}
+
+function handle(f){
+  if(!f||!/^image\//.test(f.type))return;
+  if(f.size>5*1024*1024){clearView('Gagal','Foto lebih dari 5 MB. Pilih foto yang lebih kecil.');return}
+  analyze(f,f.name,URL.createObjectURL(f))}
+document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){
+  if(busy)return;
+  if(c.dataset.kind){kind=c.dataset.kind;showKind()}
+  fetch(c.dataset.src).then(function(r){return r.blob()}).then(function(b){
+    analyze(b,c.dataset.src.split('/').pop().replace('.jpg','')+'_contoh.jpg',URL.createObjectURL(b))})})});
+$('file').addEventListener('change',function(e){handle(e.target.files[0]);e.target.value=''});
+$('pick').addEventListener('click',function(){$('file').click()});
+var st=$('stage');
+['dragover','dragenter'].forEach(function(ev){st.addEventListener(ev,function(e){e.preventDefault();st.classList.add('on')})});
+['dragleave','drop'].forEach(function(ev){st.addEventListener(ev,function(e){e.preventDefault();st.classList.remove('on')})});
+st.addEventListener('drop',function(e){handle(e.dataTransfer.files[0])});
+st.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+
+fetch('/api/health').then(function(r){return r.json()}).then(function(h){
+  var b=$('banner');
+  if(!h.model_loaded){$('sideacc').textContent='-';$('sidemeta').textContent='Belum dilatih';b.hidden=false;b.textContent='Model belum dilatih. Jalankan train.py di folder proyek, lalu muat ulang halaman.';return}
+  models=h.models||{standar:h};
+  if(!models[mode])mode=Object.keys(models)[0];
+  showModel();
+  hasDetector=!!h.detector&&!!$('kind');
+  if(hasDetector){
+    $('kind').hidden=false;$('tandanchip').hidden=false;
+    document.querySelectorAll('#kind button').forEach(function(b){
+      b.addEventListener('click',function(){
+        if(busy||kind===b.dataset.kind)return;
+        kind=b.dataset.kind;showKind();
+        if(last)analyze(last.blob,last.name,null)})})}
+  if(Object.keys(models).length>1){
+    $('mode').hidden=false;
+    document.querySelectorAll('#mode button').forEach(function(b){
+      b.hidden=!models[b.dataset.mode];
+      b.addEventListener('click',function(){
+        if(busy||mode===b.dataset.mode)return;
+        mode=b.dataset.mode;showModel();
+        if(last)analyze(last.blob,last.name,null)})})}
+  if(h.synthetic){b.hidden=false;b.textContent='Model ini dilatih dari data sintetis. Akurasinya tidak mewakili foto kopi asli. Latih ulang dengan dataset sungguhan.'}
+}).catch(function(){$('sidemeta').textContent='Server tidak terjangkau'});
+render();showKind();route();
+</script>
+</body>
+</html>
