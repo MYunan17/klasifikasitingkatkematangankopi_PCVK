@@ -2,13 +2,17 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-dataset/
-model*.joblib
-metrics*.json
-detector.pt
-yolo11n-seg.pt
-detector_metrics.json
-runs/
 .claude/
+
+# Data latih dan hasil antara (besar, bisa dibuat ulang; lihat README)
+dataset/
+dataset_wb/
 roboflow_export/
+model_sintetis/
+
+# Detektor tandan (nonaktif)
 detector/
+detector.pt
+detector_metrics.json
+yolo11n-seg.pt
+runs/

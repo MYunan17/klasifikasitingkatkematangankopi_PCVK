@@ -38,7 +38,7 @@ Jika jarak ke contoh latih terlalu jauh (di atas 1,5 kali persentil ke-99 jarak 
 
 ## Instalasi
 
-Butuh Python 3.10 atau lebih baru (diuji di 3.12).
+Butuh Python 3.11 atau lebih baru (diuji di 3.12).
 
 ```bash
 git clone <url-repositori-ini>
@@ -51,9 +51,21 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Berkas model (`model*.joblib`) tidak disertakan di repositori. Latih dulu modelnya lewat salah satu opsi di bawah.
+Versi `scikit-learn` dipatok di `requirements.txt` karena berkas model (`.joblib`) terikat pada versi yang dipakai saat melatih.
 
-## Melatih model
+## Menjalankan
+
+Model hasil latih sudah disertakan di repositori (`model.joblib` untuk varian Standar dan `model_jurnal.joblib` untuk varian Jurnal, beserta `metrics_*.json`), jadi setelah instalasi aplikasi bisa langsung dijalankan tanpa dataset:
+
+```bash
+python -m uvicorn app.main:app --port 8000
+```
+
+Lalu buka http://127.0.0.1:8000. Dataset gambarnya tidak disertakan karena ukurannya besar. Bagian di bawah hanya perlu dibaca kalau Anda ingin melatih ulang.
+
+## Melatih ulang model (opsional)
+
+Melatih ulang menimpa `model*.joblib` yang disertakan. Untuk mencoba tanpa menimpanya, simpan ke folder lain dengan `--out-dir` dan beri tahu server lewat `KOPI_MODEL_DIR`.
 
 ### Opsi A: coba cepat dengan data sintetis
 
@@ -61,11 +73,15 @@ Membuat gambar elips berwarna sebagai pengganti foto kopi, cukup untuk mencoba s
 
 ```bash
 python tools/make_synthetic.py --out dataset --per-class 60
-python train.py --profile both
-python -m uvicorn app.main:app --reload
+python train.py --profile both --out-dir model_sintetis
 ```
 
-Buka http://127.0.0.1:8000. Akurasi dari data sintetis tidak mewakili foto kopi asli, dan halaman menampilkan peringatannya.
+```bash
+KOPI_MODEL_DIR=model_sintetis python -m uvicorn app.main:app --port 8000          # Linux dan macOS
+$env:KOPI_MODEL_DIR = "model_sintetis"; python -m uvicorn app.main:app --port 8000   # Windows PowerShell
+```
+
+Akurasi dari data sintetis tidak mewakili foto kopi asli, dan halaman menampilkan peringatannya.
 
 ### Opsi B: dataset asli (ciencia-cafeto, Roboflow Universe)
 
@@ -93,14 +109,6 @@ Catatan penting tentang pelatihan:
 - Dataset sangat timpang (mentah jauh lebih banyak dari dua kelas lain), jadi sampel latih dibatasi 1.500 per kelas (`--max-per-class`). Karena itu akurasi dilaporkan dua macam: akurasi biasa dan rata-rata per kelas.
 - Setelah evaluasi, model akhir dilatih ulang dengan seluruh data.
 - Windows membatasi path 260 karakter dan nama file Roboflow panjang. Taruh `roboflow_export` dan `dataset` di folder dengan path pendek bila perintah gagal membaca file.
-
-## Menjalankan
-
-```bash
-python -m uvicorn app.main:app --port 8000
-```
-
-Lalu buka http://127.0.0.1:8000.
 
 ## Hasil
 

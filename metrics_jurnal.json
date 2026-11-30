@@ -1,0 +1,53 @@
+{
+  "profile": "jurnal",
+  "accuracy": 0.8360819590204898,
+  "balanced_accuracy": 0.7296497290689611,
+  "recall": {
+    "mentah": 0.871654501216545,
+    "cukup_matang": 0.5733333333333334,
+    "matang": 0.7439613526570048
+  },
+  "confusion_matrix": [
+    [
+      2866,
+      380,
+      42
+    ],
+    [
+      36,
+      172,
+      92
+    ],
+    [
+      11,
+      95,
+      308
+    ]
+  ],
+  "labels": [
+    "mentah",
+    "cukup_matang",
+    "matang"
+  ],
+  "skipped_images": 91,
+  "classes": [
+    "mentah",
+    "cukup_matang",
+    "matang"
+  ],
+  "k": 3,
+  "n_components": 2,
+  "explained_variance": 0.7387560167883732,
+  "n_samples": 4500,
+  "test_accuracy": 0.7296,
+  "plain_accuracy": 0.8361,
+  "max_per_class": 1500,
+  "n_train_eval": 4500,
+  "n_test_eval": 4002,
+  "class_counts": {
+    "mentah": 22746,
+    "cukup_matang": 1947,
+    "matang": 3240
+  },
+  "synthetic": false
+}

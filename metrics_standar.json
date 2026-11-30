@@ -1,0 +1,53 @@
+{
+  "profile": "standar",
+  "accuracy": 0.9320339830084957,
+  "balanced_accuracy": 0.822432032159103,
+  "recall": {
+    "mentah": 0.9701946472019465,
+    "cukup_matang": 0.7,
+    "matang": 0.7971014492753623
+  },
+  "confusion_matrix": [
+    [
+      3190,
+      90,
+      8
+    ],
+    [
+      12,
+      210,
+      78
+    ],
+    [
+      1,
+      83,
+      330
+    ]
+  ],
+  "labels": [
+    "mentah",
+    "cukup_matang",
+    "matang"
+  ],
+  "skipped_images": 91,
+  "classes": [
+    "mentah",
+    "cukup_matang",
+    "matang"
+  ],
+  "k": 3,
+  "n_components": 5,
+  "explained_variance": 0.9597311211275322,
+  "n_samples": 4500,
+  "test_accuracy": 0.8224,
+  "plain_accuracy": 0.932,
+  "max_per_class": 1500,
+  "n_train_eval": 4500,
+  "n_test_eval": 4002,
+  "class_counts": {
+    "mentah": 22746,
+    "cukup_matang": 1947,
+    "matang": 3240
+  },
+  "synthetic": false
+}
