@@ -183,7 +183,6 @@ app/
   main.py          rute API dan penyajian halaman web
   features.py      ekstraksi fitur warna (profil standar dan jurnal)
   model.py         StandardScaler, PCA, dan KNN
-  detector.py      mode tandan (nonaktif, lihat bagian eksperimental)
 static/
   index.html       antarmuka web
   samples/         foto contoh dari data uji
@@ -191,8 +190,6 @@ tools/
   prepare_dataset.py            potong buah dari ekspor Roboflow, tulis meta.csv
   make_synthetic.py             dataset sintetis untuk mencoba alur
   jurnal_experiment.py          percobaan pembersihan data varian Jurnal
-  prepare_detector_dataset.py   dataset detektor (mode tandan)
-  train_detector.py             pelatihan detektor (mode tandan)
 tests/             tes otomatis
 train.py           pelatihan dan evaluasi model
 ```
@@ -200,42 +197,10 @@ train.py           pelatihan dan evaluasi model
 ## Batasan
 
 - Pencahayaan sangat memengaruhi warna. Foto di cahaya alami dengan buah memenuhi bingkai.
-- Aplikasi ditujukan untuk foto satu buah yang jelas. Foto satu tandan dengan latar ramai membuat pemisahan buah dari latar tidak akurat, sehingga hasilnya bisa salah.
+- Aplikasi ditujukan untuk foto satu buah yang jelas. Foto dengan banyak buah dan latar ramai membuat pemisahan buah dari latar tidak akurat, sehingga hasilnya bisa salah.
 - Kelas cukup matang paling sulit dibedakan dari matang.
 - Buah kering atau terlalu matang tetap diberi salah satu dari tiga label.
 - Keyakinan adalah porsi suara tiga tetangga (33%, 67%, atau 100%), bukan probabilitas sebenarnya.
-
-## Fitur eksperimental: mode tandan (nonaktif)
-
-Mode ini mendeteksi tiap buah di foto yang berisi banyak buah dengan model YOLO segmentasi (satu kelas "buah"), lalu mengklasifikasikan tiap buah dengan KNN dan PCA yang sama. Kodenya masih ada tetapi **dinonaktifkan**: bagian antarmukanya diberi komentar HTML (cari tulisan `MODE TANDAN` di `static/index.html`) dan endpoint `POST /api/detect` mengembalikan 503.
-
-Untuk mengaktifkan kembali:
-
-1. Pasang paket tambahan (PyTorch dan Ultralytics). Contoh untuk GPU NVIDIA, sesuaikan versi CUDA dengan driver Anda:
-
-```bash
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
-pip install -r requirements-detector.txt
-```
-
-2. Siapkan dataset deteksi dan latih detektor (bobot awal `yolo11n-seg.pt` diunduh otomatis oleh Ultralytics):
-
-```bash
-python tools/prepare_detector_dataset.py --src roboflow_export --out detector
-python tools/train_detector.py --data detector/data.yaml --epochs 40 --device 0
-```
-
-3. Hapus tanda komentar `MODE TANDAN` di `static/index.html`.
-4. Jalankan server dengan saklar aktif:
-
-```bash
-KOPI_ENABLE_DETECTOR=1 python -m uvicorn app.main:app --port 8000        # Linux dan macOS
-$env:KOPI_ENABLE_DETECTOR = "1"; python -m uvicorn app.main:app --port 8000   # Windows PowerShell
-```
-
-Hasil percobaan dengan dataset ciencia-cafeto (657 foto latih, 40 epoch, RTX 3050, sekitar 14 menit): pada 93 foto uji, presisi 0,92, recall 0,914, dan mAP50 kotak dan mask 0,957. Detektor menemukan semua jenis buah, termasuk overripe dan dry, sedangkan klasifikasinya hanya punya tiga kelas.
-
-Ultralytics berlisensi AGPL-3.0, jadi perhatikan ketentuannya bila aplikasi ini dibagikan sebagai layanan.
 
 ## Kredit
 
