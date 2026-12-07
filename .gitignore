@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .claude/
+Claude outputs/
 
 # Data latih dan hasil antara (besar, bisa dibuat ulang; lihat README)
 dataset/
