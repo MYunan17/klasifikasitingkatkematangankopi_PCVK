@@ -7,7 +7,7 @@ Dua profil:
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import cv2
 import numpy as np
@@ -22,6 +22,7 @@ EXPERIMENT_PROFILES = (*PROFILES, PROFILE_JURNAL_TRIM)
 MAX_SIDE = 200
 MIN_FRUIT_FRACTION = 0.02
 MIN_FRUIT_PIXELS = 50
+HIST_BINS = 32  # jumlah tiang pada grafik sebaran intensitas R, G, B
 SAT_MIN = 60   # skala 0-255
 VAL_MIN = 40   # skala 0-255
 
@@ -49,6 +50,8 @@ class FeatureResult:
     mean_rgb: tuple[int, int, int]
     mean_hsv: tuple[float, float, float]  # derajat, persen, persen
     pixels: int
+    # Porsi piksel buah per tiang (rentang kanal dibagi HIST_BINS), untuk kanal "r", "g", "b", "h", "s", "v".
+    histogram: dict[str, list[float]] = field(default_factory=dict)
 
 
 def decode_image(data: bytes) -> np.ndarray:
@@ -145,4 +148,10 @@ def extract_features(img_bgr: np.ndarray, profile: str = PROFILE_STANDAR) -> Fea
 
     mean_rgb = tuple(int(round(c)) for c in rgb.mean(axis=0) * 255.0)
     mean_hsv = (round(hue_mean, 1), round(float(sat.mean()) * 100, 1), round(float(val.mean()) * 100, 1))
-    return FeatureResult(vector=vector, mean_rgb=mean_rgb, mean_hsv=mean_hsv, pixels=n)
+    # Semua kanal dinormalkan ke 0-1 dari rentangnya: R, G, B 0-255, H 0-360 derajat, S dan V 0-100%.
+    channels = {"r": rgb[:, 0], "g": rgb[:, 1], "b": rgb[:, 2], "h": hue / 360.0, "s": sat, "v": val}
+    histogram = {
+        name: (np.histogram(values, bins=HIST_BINS, range=(0.0, 1.0))[0] / len(values)).round(4).tolist()
+        for name, values in channels.items()
+    }
+    return FeatureResult(vector=vector, mean_rgb=mean_rgb, mean_hsv=mean_hsv, pixels=n, histogram=histogram)

@@ -11,8 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .detector import classify_instances, load_detector, summarize
-from .features import (PROFILES, PROFILE_STANDAR, ImageError, NoFruitError, decode_image, extract_features,
-                       resize_max)
+from .features import (FEATURE_NAMES, HIST_BINS, PROFILES, PROFILE_STANDAR, ImageError, NoFruitError,
+                       decode_image, extract_features, resize_max)
 from .model import LABEL_NAMES, RipenessModel, model_filename
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -32,6 +32,9 @@ class PredictResponse(BaseModel):
     mean_rgb: list[int]
     mean_hsv: list[float]
     pixels: int
+    features: dict[str, float]            # fitur yang dimasukkan ke model (sesuai varian)
+    histogram: dict[str, list[float]]     # sebaran nilai piksel buah per kanal r, g, b, h, s, v (rentang 0-1)
+    bins: int
 
 
 class FruitOut(BaseModel):
@@ -180,6 +183,9 @@ def predict(file: UploadFile = File(...), mode: str = Query(PROFILE_STANDAR)):
         mean_rgb=list(feats.mean_rgb),
         mean_hsv=list(feats.mean_hsv),
         pixels=feats.pixels,
+        features={n: round(float(v), 4) for n, v in zip(FEATURE_NAMES[model.profile], feats.vector)},
+        histogram=feats.histogram,
+        bins=HIST_BINS,
     )
 
 

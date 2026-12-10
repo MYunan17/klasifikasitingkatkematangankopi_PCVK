@@ -100,6 +100,10 @@ def test_api_predicts_each_class(trained):
             assert body["label"] == cls
             assert body["mode"] == "standar"
             assert sum(body["votes"].values()) == body["k"]
+            assert len(body["features"]) == 12                   # fitur varian Standar
+            assert set(body["histogram"]) == {"r", "g", "b", "h", "s", "v"}
+            assert all(len(h) == body["bins"] for h in body["histogram"].values())
+            assert all(abs(sum(h) - 1) < 0.02 for h in body["histogram"].values())
 
 
 def test_api_mode_selection(trained):
@@ -113,6 +117,7 @@ def test_api_mode_selection(trained):
         r = client.post("/api/predict?mode=jurnal", files={"file": ("a.jpg", img, "image/jpeg")})
         assert r.status_code == 200, r.text
         assert r.json()["mode"] == "jurnal"
+        assert list(r.json()["features"]) == ["r_mean", "g_mean", "b_mean", "h_mean", "s_mean", "v_mean", "area"]
         h = client.get("/api/health").json()
         assert set(h["models"]) == {"standar", "jurnal"}
 

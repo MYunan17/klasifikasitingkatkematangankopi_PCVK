@@ -108,11 +108,13 @@ button:focus-visible,.stage:focus-visible{outline:2px solid var(--focus);outline
 .chip:hover{background:var(--line)}
 .chip img{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}
 .credit{font-size:12px;color:var(--ink3);margin:10px 0 0}
-.gauge{position:relative;width:180px;height:180px;margin:0 auto}
-.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
-.gauge circle{fill:none;stroke-width:14;stroke-linecap:round}
-.gauge .trk{stroke:var(--soft);stroke-dasharray:254 339}
-.gauge .val{stroke:var(--ink3);stroke-dasharray:0 339;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.gauge{position:relative;width:190px;height:190px;margin:0 auto}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:10;stroke-linecap:round}
+.gauge .disc{fill:var(--soft);stroke:none}
+.gauge .trk{stroke:var(--line)}
+.gauge .val{stroke:var(--ink3);stroke-dasharray:0 326.7;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1),stroke .3s,opacity .2s}
+.gauge:not(.mentah):not(.cukup_matang):not(.matang) .val{opacity:0}
 .gauge.mentah .val{stroke:var(--ok)}.gauge.cukup_matang .val{stroke:var(--mid)}.gauge.matang .val{stroke:var(--hot)}
 .gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .gc b{font:800 40px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -131,6 +133,32 @@ button:focus-visible,.stage:focus-visible{outline:2px solid var(--focus);outline
 .mt div{background:var(--soft);border-radius:14px;padding:12px}
 .mt b{display:block;font:800 22px/1.1 var(--sans);letter-spacing:-.03em}
 .mt small{color:var(--ink2);font-size:12px}
+.card .sub{font-size:12px;color:var(--ink2);margin:-6px 0 10px}
+.card h3{font:700 13px var(--sans);margin:16px 0 10px}
+.chart{background:var(--soft);border-radius:14px;padding:10px 8px 4px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--ink3);font:11px var(--mono)}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{stroke:none;opacity:.13}
+.chart .mk{stroke-width:1.2;stroke-dasharray:3 3;opacity:.75}
+.card h2+h3{margin-top:0}
+.legend2{display:flex;flex-wrap:wrap;gap:16px;font:700 12px var(--mono);color:var(--ink);margin:10px 0 0;padding-left:6px}
+.legend2 i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend2 em{font-style:normal;font-weight:500;color:var(--ink2)}
+.legend3{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.legend3 button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:4px 10px;font:700 12px var(--mono);cursor:pointer;transition:opacity .15s}
+.legend3 button i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.legend3 button em{font-style:normal;font-weight:500;color:var(--ink2)}
+.legend3 button[aria-pressed="false"]{opacity:.4}
+.legend3 button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+details.feat{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+details.feat summary{cursor:pointer;font:700 13px var(--sans);list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.feat summary::-webkit-details-marker{display:none}
+details.feat summary::after{content:"+";font:500 16px var(--mono);color:var(--ink3)}
+details.feat[open] summary::after{content:"\2212"}
+details.feat summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+details.feat .sub{margin:8px 0 6px}
 .mode{margin-bottom:14px}
 .mode[hidden]{display:none}
 .mode .sw2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:14px;padding:4px}
@@ -241,7 +269,7 @@ button:focus-visible,.stage:focus-visible{outline:2px solid var(--focus);outline
     <div class="col">
       <div class="card" aria-live="polite">
         <h2>Hasil</h2>
-        <div class="gauge" id="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="54"/><circle class="val" id="val" cx="60" cy="60" r="54"/></svg>
+        <div class="gauge" id="gauge"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="disc" cx="60" cy="60" r="45"/><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" id="val" cx="60" cy="60" r="52"/></svg>
           <div class="gc"><b id="pct">-</b><small id="gl">keyakinan</small></div></div>
         <span class="tag" id="tag">Belum ada foto</span>
         <p class="hint" id="hint">Pilih foto atau salah satu contoh.</p>
@@ -254,7 +282,23 @@ button:focus-visible,.stage:focus-visible{outline:2px solid var(--focus);outline
       </div>
       -->
       <div class="card" id="colorCard">
-        <h2>Warna rata-rata <span id="vpx">-</span></h2>
+        <h2>Ekstraksi fitur <span id="vpx">-</span></h2>
+        <h3>Semua kanal warna</h3>
+        <p class="sub">Sebaran nilai piksel buah untuk keenam kanal warna dalam satu grafik. Sumbu datar dalam persen rentang tiap kanal: R, G, B 0 sampai 255, H 0 sampai 360°, S dan V 0 sampai 100%. Klik nama kanal untuk menyembunyikan atau menampilkan kurvanya.</p>
+        <div class="chart"><svg id="chartsvg" viewBox="0 0 320 160" role="img" aria-label="Grafik sebaran nilai R, G, B, H, S, dan V pada piksel buah"></svg></div>
+        <div class="legend3" id="legend3">
+          <button type="button" data-ch="r" aria-pressed="true"><i style="background:#E5484D"></i>R <em id="lv_r">-</em></button>
+          <button type="button" data-ch="g" aria-pressed="true"><i style="background:#30A46C"></i>G <em id="lv_g">-</em></button>
+          <button type="button" data-ch="b" aria-pressed="true"><i style="background:#3E63DD"></i>B <em id="lv_b">-</em></button>
+          <button type="button" data-ch="h" aria-pressed="true"><i style="background:#8E4EC6"></i>H <em id="lv_h">-</em></button>
+          <button type="button" data-ch="s" aria-pressed="true"><i style="background:#E2A33B"></i>S <em id="lv_s">-</em></button>
+          <button type="button" data-ch="v" aria-pressed="true"><i style="background:var(--ink2)"></i>V <em id="lv_v">-</em></button>
+        </div>
+        <h3>Hanya R, G, B</h3>
+        <p class="sub">Intensitas 0 sampai 255. Garis putus-putus menandai rata-rata tiap kanal.</p>
+        <div class="chart"><svg id="chartrgb" viewBox="0 0 320 150" role="img" aria-label="Grafik sebaran intensitas merah, hijau, dan biru pada piksel buah"></svg></div>
+        <div class="legend2"><span><i style="background:#E5484D"></i>R <em id="lr_r">-</em></span><span><i style="background:#30A46C"></i>G <em id="lr_g">-</em></span><span><i style="background:#3E63DD"></i>B <em id="lr_b">-</em></span></div>
+        <h3>Warna rata-rata</h3>
         <div class="bars">
           <div class="bar"><span>R</span><i><u id="br" style="background:#E5484D"></u></i><em id="er">-</em></div>
           <div class="bar"><span>G</span><i><u id="bg" style="background:#30A46C"></u></i><em id="eg">-</em></div>
@@ -263,6 +307,11 @@ button:focus-visible,.stage:focus-visible{outline:2px solid var(--focus);outline
           <div class="bar"><span>S</span><i><u id="bs" style="background:var(--ink)"></u></i><em id="es">-</em></div>
           <div class="bar"><span>V</span><i><u id="bv" style="background:var(--ink)"></u></i><em id="ev">-</em></div>
         </div>
+        <details class="feat" id="featbox">
+          <summary id="fsum">Fitur yang dimasukkan ke model</summary>
+          <p class="sub" id="fnote"></p>
+          <div class="tblw"><table class="tbl"><tbody id="ftab"></tbody></table></div>
+        </details>
       </div>
       <div class="card">
         <h2>Model <span id="mhead">KNN dan PCA</span></h2>
@@ -393,19 +442,98 @@ try{hist=JSON.parse(localStorage.getItem('kopi-hist3')||'[]')}catch(e){}
 
 function setBar(k,v,max,txt){$('b'+k).style.width=Math.round(v/max*100)+'%';$('e'+k).textContent=txt}
 function clearView(label,hint){
-  $('gauge').className='gauge';$('val').style.strokeDasharray='0 339';$('pct').textContent='-';
+  $('gauge').className='gauge';$('val').style.strokeDasharray='0 326.7';$('pct').textContent='-';
   var t=$('tag');t.className='tag';t.textContent=label;$('hint').textContent=hint;$('votes').textContent='';
-  ['r','g','b','h','s','v'].forEach(function(k){setBar(k,0,1,'-')});$('vpx').textContent='-'}
+  ['r','g','b','h','s','v'].forEach(function(k){setBar(k,0,1,'-')});$('vpx').textContent='-';
+  drawChart(null);drawRgb(null);setLegend(null);$('ftab').innerHTML='';$('fnote').textContent='';$('fsum').textContent='Fitur yang dimasukkan ke model'}
+
+/* Grafik sebaran nilai piksel buah: R, G, B, H, S, V dalam satu grafik (persen rentang tiap kanal). */
+var CHANNELS=[['r','#E5484D'],['g','#30A46C'],['b','#3E63DD'],['h','#8E4EC6'],['s','#E2A33B'],['v','var(--ink2)']];
+var chartData=null,hiddenCh={};
+function smoothPath(pts,base){
+  var d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);
+  for(var i=0;i<pts.length-1;i++){
+    var p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    var c1x=p1[0]+(p2[0]-p0[0])/6,c1y=Math.min(base,p1[1]+(p2[1]-p0[1])/6);
+    var c2x=p2[0]-(p3[0]-p1[0])/6,c2y=Math.min(base,p2[1]-(p3[1]-p1[1])/6);
+    d+=' C'+c1x.toFixed(1)+','+c1y.toFixed(1)+' '+c2x.toFixed(1)+','+c2y.toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)}
+  return d}
+function drawChart(h){
+  chartData=h;
+  var svg=$('chartsvg');
+  if(!h||!h.r){svg.innerHTML='';return}
+  var W=320,H=160,L=8,R=8,T=10,B=22,pw=W-L-R,ph=H-T-B,base=T+ph,n=h.r.length;
+  var vis=CHANNELS.filter(function(c){return h[c[0]]&&!hiddenCh[c[0]]}),all=[0];
+  vis.forEach(function(c){all=all.concat(h[c[0]])});
+  var mx=Math.max.apply(null,all)||1;   // skala bersama untuk kurva yang tampil
+  function X(i){return L+i/(n-1)*pw}
+  function Y(v){return base-(v/mx)*ph*0.92}
+  var out='';
+  [0,.5,1].forEach(function(f){var y=(base-f*ph*0.92).toFixed(1);out+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/>'});
+  vis.forEach(function(c){
+    var pts=h[c[0]].map(function(v,i){return [X(i),Y(v)]});
+    out+='<path class="ln" style="stroke:'+c[1]+'" d="'+smoothPath(pts,base)+'"/>'});
+  [0,25,50,75,100].forEach(function(t){
+    var x=L+t/100*pw,anchor=t===0?'start':(t===100?'end':'middle');
+    out+='<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+anchor+'">'+t+'%</text>'});
+  svg.innerHTML=out}
+/* Grafik kedua: hanya R, G, B pada sumbu intensitas 0-255, dengan arsiran dan garis rata-rata. */
+function drawRgb(h,mean){
+  var svg=$('chartrgb');
+  if(!h||!h.r){svg.innerHTML='';return}
+  var W=320,H=150,L=8,R=8,T=10,B=22,pw=W-L-R,ph=H-T-B,base=T+ph,n=h.r.length;
+  var mx=Math.max.apply(null,[0].concat(h.r,h.g,h.b))||1;
+  function X(i){return L+i/(n-1)*pw}
+  function Y(v){return base-(v/mx)*ph*0.92}
+  var out='';
+  [0,.5,1].forEach(function(f){var y=(base-f*ph*0.92).toFixed(1);out+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/>'});
+  CHANNELS.slice(0,3).forEach(function(c,ci){
+    var line=smoothPath(h[c[0]].map(function(v,i){return [X(i),Y(v)]}),base);
+    out+='<path class="ar" style="fill:'+c[1]+'" d="'+line+' L'+X(n-1).toFixed(1)+','+base+' L'+X(0).toFixed(1)+','+base+' Z"/>';
+    out+='<path class="ln" style="stroke:'+c[1]+'" d="'+line+'"/>';
+    var mxp=(L+mean[ci]/255*pw).toFixed(1);
+    out+='<line class="mk" style="stroke:'+c[1]+'" x1="'+mxp+'" x2="'+mxp+'" y1="'+T+'" y2="'+base+'"/>'});
+  [0,64,128,192,255].forEach(function(t){
+    var x=L+t/255*pw,anchor=t===0?'start':(t===255?'end':'middle');
+    out+='<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+anchor+'">'+t+'</text>'});
+  svg.innerHTML=out}
+function setLegend(d){
+  var v=d?{r:d.mean_rgb[0],g:d.mean_rgb[1],b:d.mean_rgb[2],h:Math.round(d.mean_hsv[0])+'°',s:Math.round(d.mean_hsv[1])+'%',v:Math.round(d.mean_hsv[2])+'%'}:{};
+  CHANNELS.forEach(function(c){$('lv_'+c[0]).textContent=v[c[0]]!=null?v[c[0]]:'-'});
+  ['r','g','b'].forEach(function(k){$('lr_'+k).textContent=v[k]!=null?v[k]:'-'})}
+document.querySelectorAll('#legend3 button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.dataset.ch;hiddenCh[k]=!hiddenCh[k];
+    b.setAttribute('aria-pressed',hiddenCh[k]?'false':'true');
+    drawChart(chartData)})});
+
+var FLABEL={r_mean:'R rata-rata',r_std:'R simpangan baku',g_mean:'G rata-rata',g_std:'G simpangan baku',
+  b_mean:'B rata-rata',b_std:'B simpangan baku',hue_sin:'Hue (sin)',hue_cos:'Hue (cos)',
+  s_mean:'S rata-rata',s_std:'S simpangan baku',v_mean:'V rata-rata',v_std:'V simpangan baku',
+  h_mean:'H rata-rata',area:'Area (porsi foto)'};
+function fillFeatures(f){
+  var tb=$('ftab');tb.innerHTML='';
+  if(!f){$('fnote').textContent='';return}
+  var names=Object.keys(f);
+  $('fsum').textContent='Fitur yang dimasukkan ke model ('+names.length+')';
+  $('fnote').textContent=names.length>7
+    ?'Varian Standar: 12 fitur, lalu distandarkan dan diringkas PCA sebelum dibandingkan dengan KNN.'
+    :'Varian Jurnal: 7 fitur (RGB, HSV, dan Area), diringkas PCA menjadi 2 komponen sebelum dibandingkan dengan KNN.';
+  names.forEach(function(k){
+    var tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');
+    a.textContent=FLABEL[k]||k;b.className='n';b.textContent=Number(f[k]).toFixed(3).replace('.',',');
+    tr.append(a,b);tb.appendChild(tr)})}
 function showResult(d){
   var cls=d.label||'';
-  $('gauge').className='gauge '+cls;$('val').style.strokeDasharray=(d.confidence*254).toFixed(1)+' 339';
+  $('gauge').className='gauge '+cls;$('val').style.strokeDasharray=(Math.min(1,d.confidence)*326.7).toFixed(1)+' 326.7';
   $('pct').textContent=Math.round(d.confidence*100)+'%';
   var t=$('tag');t.className='tag '+cls;t.textContent=d.label_name;
   $('hint').textContent=d.unknown?'Tidak mirip buah kopi di data latih. Coba foto yang lebih jelas.':HINTS[cls];
   $('votes').textContent=d.k+' tetangga: '+Object.keys(NAMES).map(function(c){return NAMES[c].toLowerCase()+' '+(d.votes[c]||0)}).join(' · ');
   setBar('r',d.mean_rgb[0],255,d.mean_rgb[0]);setBar('g',d.mean_rgb[1],255,d.mean_rgb[1]);setBar('b',d.mean_rgb[2],255,d.mean_rgb[2]);
   setBar('h',d.mean_hsv[0],360,Math.round(d.mean_hsv[0])+'°');setBar('s',d.mean_hsv[1],100,Math.round(d.mean_hsv[1])+'%');setBar('v',d.mean_hsv[2],100,Math.round(d.mean_hsv[2])+'%');
-  $('vpx').textContent=d.pixels+' piksel'}
+  $('vpx').textContent=d.pixels+' piksel';
+  drawChart(d.histogram);drawRgb(d.histogram,d.mean_rgb);setLegend(d);fillFeatures(d.features)}
 function fillHist(ul,items){
   ul.innerHTML='';
   if(!items.length){var e=document.createElement('li');e.className='empty';e.textContent='Belum ada hasil.';ul.appendChild(e);return}
@@ -517,7 +645,7 @@ function topClass(d){
   return {known:known,top:top}}
 function showDetect(d){
   var tc=topClass(d),cls=tc.known?tc.top:'',share=tc.known?d.summary[tc.top]/d.total:0;
-  $('gauge').className='gauge '+cls;$('val').style.strokeDasharray=(share*254).toFixed(1)+' 339';
+  $('gauge').className='gauge '+cls;$('val').style.strokeDasharray=(Math.min(1,share)*326.7).toFixed(1)+' 326.7';
   $('pct').textContent=Math.round(share*100)+'%';
   var t=$('tag');t.className='tag '+cls;t.textContent=tc.known?'Sebagian besar '+NAMES[tc.top].toLowerCase():'Tidak dikenali';
   $('hint').textContent=d.total+' buah terdeteksi. '+(tc.known?HINTS[tc.top]:'Tidak ada yang mirip data latih.');

@@ -8,6 +8,7 @@ Metode mengikuti jurnal *Klasifikasi Tingkat Kematangan Buah Kopi Berdasarkan De
 
 - Unggah foto lewat seret-lepas atau pilih file, hasil muncul dalam sekejap.
 - Hasil berupa kelas kematangan, keyakinan (suara tiga tetangga KNN), serta nilai RGB dan HSV rata-rata buah.
+- Visualisasi ekstraksi fitur: grafik sebaran nilai piksel buah untuk kanal R, G, B, H, S, dan V (sumbu dalam persen rentang tiap kanal, tiap kurva bisa disembunyikan), grafik kedua khusus R, G, B pada intensitas 0-255 dengan garis rata-rata, serta daftar fitur yang dimasukkan ke model.
 - Dua varian metode yang bisa dipilih dan dibandingkan: **Standar** dan **Jurnal** (meniru jurnal).
 - Halaman **Riwayat** (disimpan di browser), **Dataset**, dan **Metode** (matriks kebingungan dan akurasi dibaca dari hasil pelatihan).
 - Foto yang tidak mirip buah kopi di data latih ditolak sebagai "Tidak dikenali".
@@ -165,7 +166,7 @@ Frontend memakai HTML, CSS, dan JavaScript biasa dalam satu file (`static/index.
 |---|---|
 | `GET /api/health` | status model dan metadata (akurasi uji, K, komponen PCA) |
 | `GET /api/info` | metrik pelatihan (matriks kebingungan, recall) |
-| `POST /api/predict?mode=standar` | unggah gambar (`file`, maks 5 MB), `mode` = `standar` atau `jurnal`; balasan JSON berisi label, keyakinan, suara tetangga, RGB dan HSV rata-rata |
+| `POST /api/predict?mode=standar` | unggah gambar (`file`, maks 5 MB), `mode` = `standar` atau `jurnal`; balasan JSON berisi label, keyakinan, suara tetangga, RGB dan HSV rata-rata, `features` (fitur yang masuk ke model), dan `histogram` (sebaran nilai R, G, B, H, S, V dalam `bins` tiang, rentang tiap kanal dinormalkan ke 0-1) |
 
 Contoh:
 
