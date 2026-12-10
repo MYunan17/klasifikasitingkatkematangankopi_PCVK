@@ -1,0 +1,14 @@
+# Blueprint Render: server API Kopi Matang dari Dockerfile di repositori ini.
+# Di Render: New > Blueprint > pilih repositori ini.
+services:
+  - type: web
+    name: kopi-matang-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Opsional: batasi asal yang boleh memanggil API, misalnya https://namaanda.github.io
+      # Dibiarkan kosong berarti semua asal diizinkan.
+      - key: KOPI_CORS_ORIGINS
+        sync: false

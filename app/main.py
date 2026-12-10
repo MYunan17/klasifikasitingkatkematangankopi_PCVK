@@ -7,11 +7,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .detector import classify_instances, load_detector, summarize
-from .features import (FEATURE_NAMES, HIST_BINS, PROFILES, PROFILE_STANDAR, ImageError, NoFruitError,
+from .features import (FEATURE_NAMES, HIST_BINS, PROFILES, PROFILE_JURNAL, ImageError, NoFruitError,
                        decode_image, extract_features, resize_max)
 from .model import LABEL_NAMES, RipenessModel, model_filename
 
@@ -19,6 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = Path(os.environ.get("KOPI_MODEL_DIR", BASE_DIR))
 STATIC_DIR = BASE_DIR / "static"
 MAX_BYTES = 5 * 1024 * 1024
+DEFAULT_PROFILE = PROFILE_JURNAL  # varian yang dipakai bila permintaan tidak menyebut mode
 
 
 class PredictResponse(BaseModel):
@@ -78,6 +80,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Kopi Matang", lifespan=lifespan)
 
+# Halaman web di GitHub Pages memanggil API dari domain lain, jadi CORS perlu diizinkan.
+# Default: semua asal ("*"). Batasi dengan KOPI_CORS_ORIGINS, misalnya "https://namaanda.github.io".
+CORS_ORIGINS = [o.strip() for o in (os.environ.get("KOPI_CORS_ORIGINS") or "*").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
+
 
 @app.middleware("http")
 async def no_cache_static(request, call_next):
@@ -93,10 +100,11 @@ def health():
     models: dict[str, RipenessModel] = app.state.models
     if not models:
         return {"model_loaded": False, "message": "Model belum dilatih. Jalankan train.py."}
-    default = models.get(PROFILE_STANDAR) or next(iter(models.values()))
+    default_mode = _default_mode(models)
     return {
         "model_loaded": True,
-        **default.meta,
+        "default_mode": default_mode,
+        **models[default_mode].meta,
         "models": {p: m.meta for p, m in models.items()},
         "detector": app.state.detector is not None,
     }
@@ -121,14 +129,20 @@ def info():
     return {"models": models, "detector": detector}
 
 
-def _pick_model(mode: str) -> RipenessModel:
+def _default_mode(models: dict[str, RipenessModel]) -> str:
+    """Varian default aplikasi adalah Jurnal; bila modelnya belum ada, pakai yang tersedia."""
+    return DEFAULT_PROFILE if DEFAULT_PROFILE in models else next(iter(models))
+
+
+def _pick_model(mode: str | None) -> tuple[str, RipenessModel]:
     models: dict[str, RipenessModel] = app.state.models
     if not models:
         raise HTTPException(503, "Model belum dilatih. Jalankan train.py.")
+    mode = mode or _default_mode(models)
     model = models.get(mode)
     if model is None:
         raise HTTPException(400, f"Mode '{mode}' belum dilatih. Tersedia: {', '.join(models)}.")
-    return model
+    return mode, model
 
 
 def _read_upload(file: UploadFile) -> bytes:
@@ -143,8 +157,8 @@ def _read_upload(file: UploadFile) -> bytes:
 
 
 @app.post("/api/detect", response_model=DetectResponse)
-def detect(file: UploadFile = File(...), mode: str = Query(PROFILE_STANDAR)):
-    model = _pick_model(mode)
+def detect(file: UploadFile = File(...), mode: str | None = Query(None)):
+    mode, model = _pick_model(mode)
     detector = app.state.detector
     if detector is None:
         raise HTTPException(503, "Mode tandan tidak aktif. Lihat README untuk cara mengaktifkannya.")
@@ -161,8 +175,8 @@ def detect(file: UploadFile = File(...), mode: str = Query(PROFILE_STANDAR)):
 
 
 @app.post("/api/predict", response_model=PredictResponse)
-def predict(file: UploadFile = File(...), mode: str = Query(PROFILE_STANDAR)):
-    model = _pick_model(mode)
+def predict(file: UploadFile = File(...), mode: str | None = Query(None)):
+    mode, model = _pick_model(mode)
     data = _read_upload(file)
     try:
         feats = extract_features(decode_image(data), model.profile)

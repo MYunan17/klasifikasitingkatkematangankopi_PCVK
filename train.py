@@ -1,9 +1,9 @@
 """Latih model KNN + PCA dari dataset/<kelas>/*.jpg (atau dataset/{train,valid,test}/<kelas>/).
 
 Pemakaian:
-    python train.py                         # profil standar -> model.joblib
-    python train.py --profile jurnal        # meniru jurnal  -> model_jurnal.joblib
-    python train.py --profile both          # keduanya, dengan tabel perbandingan
+    python train.py                         # keduanya (default), dengan tabel perbandingan
+    python train.py --profile jurnal        # meniru jurnal  -> model_jurnal.joblib (varian default aplikasi)
+    python train.py --profile standar       # profil standar -> model.joblib
 """
 from __future__ import annotations
 
@@ -147,7 +147,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", type=Path, default=BASE_DIR / "dataset")
     ap.add_argument("--out-dir", type=Path, default=BASE_DIR)
-    ap.add_argument("--profile", choices=[*PROFILES, "both"], default="standar")
+    ap.add_argument("--profile", choices=[*PROFILES, "both"], default="both")
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--test-size", type=float, default=1 / 3)
     ap.add_argument("--variance", type=float, default=0.95, help="porsi varians PCA (profil standar)")

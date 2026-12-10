@@ -1,0 +1,51 @@
+# Menerbitkan halaman web (folder static/) ke GitHub Pages.
+# Alamat server Python diambil dari variabel repositori KOPI_API_URL
+# (Settings > Secrets and variables > Actions > Variables) dan ditulis ke config.js.
+name: Deploy halaman ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "static/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan berkas dan alamat API
+        env:
+          KOPI_API_URL: ${{ vars.KOPI_API_URL }}
+        run: |
+          if [ -z "$KOPI_API_URL" ]; then
+            echo "::warning::Variabel KOPI_API_URL belum diisi, halaman tidak bisa memanggil server."
+          fi
+          mkdir -p _site
+          cp -r static/. _site/
+          printf 'window.KOPI_API = "%s";\n' "${KOPI_API_URL%/}" > _site/config.js
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -9,7 +9,7 @@ Metode mengikuti jurnal *Klasifikasi Tingkat Kematangan Buah Kopi Berdasarkan De
 - Unggah foto lewat seret-lepas atau pilih file, hasil muncul dalam sekejap.
 - Hasil berupa kelas kematangan, keyakinan (suara tiga tetangga KNN), serta nilai RGB dan HSV rata-rata buah.
 - Visualisasi ekstraksi fitur: grafik sebaran nilai piksel buah untuk kanal R, G, B, H, S, dan V (sumbu dalam persen rentang tiap kanal, tiap kurva bisa disembunyikan), grafik kedua khusus R, G, B pada intensitas 0-255 dengan garis rata-rata, serta daftar fitur yang dimasukkan ke model.
-- Dua varian metode yang bisa dipilih dan dibandingkan: **Standar** dan **Jurnal** (meniru jurnal).
+- Dua varian metode yang bisa dipilih dan dibandingkan: **Jurnal** (meniru jurnal, varian default) dan **Standar**.
 - Halaman **Riwayat** (disimpan di browser), **Dataset**, dan **Metode** (matriks kebingungan dan akurasi dibaca dari hasil pelatihan).
 - Foto yang tidak mirip buah kopi di data latih ditolak sebagai "Tidak dikenali".
 - Mode terang dan gelap mengikuti pengaturan sistem.
@@ -30,6 +30,8 @@ foto -> perkecil (sisi terpanjang 200 px) -> pisahkan buah dari latar -> ukur wa
 | Praproses fitur | StandardScaler | tanpa scaler (semua fitur di rentang 0-1) |
 | PCA | 95% varians | 2 komponen |
 | KNN | K = 3, Euclidean | K = 3, Euclidean |
+
+Varian **Jurnal** adalah default aplikasi: halaman web membukanya lebih dulu dan API memakainya bila `mode` tidak disebut. Varian Standar bisa dipilih untuk perbandingan.
 
 Varian Standar memakai sin dan cos dari hue karena hue bersifat melingkar: merah berada di sekitar 0 dan 360 derajat, jadi rata-rata biasa akan memecahnya.
 
@@ -63,6 +65,33 @@ python -m uvicorn app.main:app --port 8000
 ```
 
 Lalu buka http://127.0.0.1:8000. Dataset gambarnya tidak disertakan karena ukurannya besar. Bagian di bawah hanya perlu dibaca kalau Anda ingin melatih ulang.
+
+## Menerbitkan ke web (GitHub Pages dan Render)
+
+GitHub Pages hanya menyajikan berkas statis dan tidak bisa menjalankan Python, jadi aplikasi dipecah dua: halaman web (folder `static/`) di GitHub Pages, dan server Python di Render.
+
+```
+browser -> GitHub Pages   : index.html, config.js, samples/
+        -> server Render  : /api/health, /api/predict, /api/info
+```
+
+1. **Server di Render**
+   - Masuk ke https://render.com dengan akun GitHub.
+   - Pilih **New > Blueprint**, lalu pilih repositori ini. Render membaca `render.yaml` dan membangun `Dockerfile` dengan paket gratis.
+   - Setelah selesai, catat alamat servernya (misalnya `https://kopi-matang-api.onrender.com`) dan buka `/api/health` di alamat itu untuk memastikan server hidup.
+2. **Halaman di GitHub Pages**
+   - Di repositori: **Settings > Pages > Build and deployment > Source**, pilih **GitHub Actions**.
+   - **Settings > Secrets and variables > Actions > Variables > New repository variable**: nama `KOPI_API_URL`, nilai alamat server dari langkah 1 (tanpa garis miring di akhir).
+   - Push ke `main`, atau jalankan workflow **Deploy halaman ke GitHub Pages** dari tab **Actions**. Workflow `.github/workflows/pages.yml` menyalin `static/` dan menulis `config.js` berisi alamat server.
+   - Halaman tersedia di `https://<username>.github.io/<nama-repositori>/`.
+3. **Opsional:** batasi asal yang boleh memanggil API dengan mengisi `KOPI_CORS_ORIGINS` di **Environment** Render, misalnya `https://<username>.github.io`. Bila kosong, semua asal diizinkan.
+
+Catatan:
+
+- Paket gratis Render menidurkan server setelah lama tidak dipakai, sehingga akses pertama bisa butuh sekitar satu menit. Halaman menampilkan pesan selama menunggu. Ketentuan paket bisa berubah, jadi cek di situs Render.
+- Foto yang diunggah dikirim ke server untuk diproses dan tidak disimpan.
+- `Dockerfile` juga bisa dipakai di layanan lain yang mendukung Docker.
+- Untuk pemakaian lokal tidak ada yang berubah: `config.js` di repositori berisi alamat kosong, sehingga halaman memanggil server yang menyajikannya.
 
 ## Melatih ulang model (opsional)
 
@@ -102,7 +131,7 @@ Pemetaan kelas: `unripe` menjadi mentah, `semi_ripe` menjadi cukup_matang, `ripe
 python train.py --profile both
 ```
 
-`--profile` bisa `standar` (menghasilkan `model.joblib`), `jurnal` (`model_jurnal.joblib`), atau `both`, yang juga mencetak tabel perbandingan. Metrik tiap varian ditulis ke `metrics_standar.json` dan `metrics_jurnal.json`.
+`--profile` bisa `both` (default: kedua varian sekaligus, dengan tabel perbandingan), `jurnal` (`model_jurnal.joblib`), atau `standar` (`model.joblib`). Metrik tiap varian ditulis ke `metrics_standar.json` dan `metrics_jurnal.json`.
 
 Catatan penting tentang pelatihan:
 
@@ -153,7 +182,7 @@ Kesimpulannya, pembersihan menaikkan akurasi biasa sampai sekitar 2 poin, tetapi
 
 Menu di sisi kiri membuka empat halaman (alamatnya `#pindai`, `#riwayat`, `#dataset`, `#metode`):
 
-- **Pindai**: unggah foto, lalu pilih varian Standar atau Jurnal.
+- **Pindai**: unggah foto; varian Jurnal terpilih sejak awal dan bisa diganti ke Standar.
 - **Riwayat**: semua hasil (maksimal 50) yang tersimpan di browser, dengan tombol hapus dua langkah. Fotonya tidak disimpan.
 - **Dataset**: sumber, pemetaan kelas, jumlah potongan per kelas, dan pembagian train, valid, test.
 - **Metode**: alur, perbandingan Standar dan Jurnal, matriks kebingungan, dan batasan. Angkanya dibaca dari `metrics_*.json` lewat `GET /api/info`.
@@ -164,14 +193,15 @@ Frontend memakai HTML, CSS, dan JavaScript biasa dalam satu file (`static/index.
 
 | Endpoint | Fungsi |
 |---|---|
-| `GET /api/health` | status model dan metadata (akurasi uji, K, komponen PCA) |
+| `GET /api/health` | status model, `default_mode` (varian default), dan metadata tiap varian (akurasi uji, K, komponen PCA) |
 | `GET /api/info` | metrik pelatihan (matriks kebingungan, recall) |
-| `POST /api/predict?mode=standar` | unggah gambar (`file`, maks 5 MB), `mode` = `standar` atau `jurnal`; balasan JSON berisi label, keyakinan, suara tetangga, RGB dan HSV rata-rata, `features` (fitur yang masuk ke model), dan `histogram` (sebaran nilai R, G, B, H, S, V dalam `bins` tiang, rentang tiap kanal dinormalkan ke 0-1) |
+| `POST /api/predict?mode=jurnal` | unggah gambar (`file`, maks 5 MB), `mode` = `jurnal` (default bila tidak disebut) atau `standar`; balasan JSON berisi label, keyakinan, suara tetangga, RGB dan HSV rata-rata, `features` (fitur yang masuk ke model), dan `histogram` (sebaran nilai R, G, B, H, S, V dalam `bins` tiang, rentang tiap kanal dinormalkan ke 0-1) |
 
 Contoh:
 
 ```bash
-curl -F "file=@buah.jpg;type=image/jpeg" "http://127.0.0.1:8000/api/predict?mode=standar"
+curl -F "file=@buah.jpg;type=image/jpeg" "http://127.0.0.1:8000/api/predict"               # varian Jurnal (default)
+curl -F "file=@buah.jpg;type=image/jpeg" "http://127.0.0.1:8000/api/predict?mode=standar"  # varian Standar
 ```
 
 Kode galat: 400 bukan gambar valid atau mode belum dilatih, 413 terlalu besar, 415 bukan gambar, 422 buah tidak terdeteksi, 503 model belum dilatih.
@@ -201,7 +231,12 @@ tools/
   jurnal_experiment.py          percobaan pembersihan data varian Jurnal
 tests/             tes otomatis
 train.py           pelatihan dan evaluasi model
+Dockerfile         image server API (dipakai Render)
+render.yaml        blueprint Render
+.github/workflows/pages.yml   terbitkan static/ ke GitHub Pages
 ```
+
+`static/config.js` berisi alamat server yang dipanggil halaman web (kosong untuk pemakaian lokal).
 
 ## Batasan
 

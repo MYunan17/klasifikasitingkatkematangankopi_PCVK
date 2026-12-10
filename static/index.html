@@ -248,11 +248,11 @@ details.feat .sub{margin:8px 0 6px}
         </label>
         <input id="file" type="file" accept="image/*" hidden>
         <div class="samples">Coba contoh foto
-          <button class="chip" data-src="/samples/mentah.jpg"><img src="/samples/mentah.jpg" alt="">Contoh 1</button>
-          <button class="chip" data-src="/samples/cukup_matang.jpg"><img src="/samples/cukup_matang.jpg" alt="">Contoh 2</button>
-          <button class="chip" data-src="/samples/matang.jpg"><img src="/samples/matang.jpg" alt="">Contoh 3</button>
+          <button class="chip" data-src="samples/mentah.jpg"><img src="samples/mentah.jpg" alt="">Contoh 1</button>
+          <button class="chip" data-src="samples/cukup_matang.jpg"><img src="samples/cukup_matang.jpg" alt="">Contoh 2</button>
+          <button class="chip" data-src="samples/matang.jpg"><img src="samples/matang.jpg" alt="">Contoh 3</button>
           <!-- MODE TANDAN (nonaktif)
-          <button class="chip" data-src="/samples/tandan.jpg" data-kind="tandan" id="tandanchip" hidden><img src="/samples/tandan.jpg" alt="">Contoh tandan</button>
+          <button class="chip" data-src="samples/tandan.jpg" data-kind="tandan" id="tandanchip" hidden><img src="samples/tandan.jpg" alt="">Contoh tandan</button>
           -->
         </div>
         <!-- MODE TANDAN (nonaktif)
@@ -316,7 +316,7 @@ details.feat .sub{margin:8px 0 6px}
       <div class="card">
         <h2>Model <span id="mhead">KNN dan PCA</span></h2>
         <div class="mode" id="mode" hidden>
-          <div class="sw2"><button data-mode="standar" class="on">Standar</button><button data-mode="jurnal">Jurnal</button></div>
+          <div class="sw2"><button data-mode="jurnal" class="on">Jurnal</button><button data-mode="standar">Standar</button></div>
           <p id="modedesc"></p>
         </div>
         <div class="mt"><div><b id="mn">-</b><small>gambar latih</small></div><div><b id="mp">-</b><small>komponen PCA</small></div><div><b id="mk">-</b><small>tetangga</small></div></div>
@@ -432,8 +432,12 @@ details.feat .sub{margin:8px 0 6px}
 </main>
 </div>
 
+<script src="config.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
+// Alamat server Python. Kosong = server yang sama dengan halaman ini (dijalankan lokal dengan uvicorn).
+// Di GitHub Pages, config.js diisi alamat server (lihat README bagian Deploy).
+var API=(window.KOPI_API||'').replace(/\/+$/,'');
 var NAMES={mentah:'Mentah',cukup_matang:'Cukup matang',matang:'Matang'};
 var HINTS={mentah:'Belum siap. Tunggu beberapa hari lagi.',cukup_matang:'Hampir siap. Pantau dalam beberapa hari.',matang:'Siap dipanen.'};
 var TONE={mentah:'ok',cukup_matang:'mid',matang:'hot'};
@@ -569,7 +573,7 @@ function route(){
     if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if((v==='dataset'||v==='metode')&&!infoLoaded){
     infoLoaded=true;
-    fetch('/api/info').then(function(r){return r.json()}).then(function(d){renderDataset(d);renderMetode(d)}).catch(function(){infoLoaded=false})}
+    fetch(API+'/api/info').then(function(r){return r.json()}).then(function(d){renderDataset(d);renderMetode(d)}).catch(function(){infoLoaded=false})}
   window.scrollTo(0,0)}
 function renderDataset(d){
   var m=d.models.standar||d.models.jurnal;if(!m)return;
@@ -597,7 +601,7 @@ function renderMetode(d){
     :'<p>Detektor belum dilatih.</p>'}
 window.addEventListener('hashchange',route);
 
-var busy=false,mode='standar',models={},last=null;
+var busy=false,mode='jurnal',models={},last=null;   // varian default: Jurnal
 var MODEDESC={standar:'Mask warna HSV, 12 fitur RGB dan HSV, PCA 95% varians.',jurnal:'Meniru jurnal: segmentasi Otsu, fitur RGB, HSV, dan Area, PCA 2 komponen.'};
 function showModel(){
   var m=models[mode];if(!m)return;
@@ -676,7 +680,7 @@ function analyze(blob,name,previewUrl){
   stage.classList.remove('scan');void stage.offsetWidth;stage.classList.add('scan');
   var fd=new FormData();fd.append('file',blob,name);
   var wait=new Promise(function(r){setTimeout(r,650)});
-  var req=fetch((tandan?'/api/detect':'/api/predict')+'?mode='+mode,{method:'POST',body:fd}).then(function(r){
+  var req=fetch(API+(tandan?'/api/detect':'/api/predict')+'?mode='+mode,{method:'POST',body:fd}).then(function(r){
     return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})}).catch(function(){return {ok:false,j:{detail:'Tidak bisa menghubungi server.'}}});
   Promise.all([req,wait]).then(function(res){
     busy=false;var r=res[0];
@@ -701,11 +705,15 @@ var st=$('stage');
 st.addEventListener('drop',function(e){handle(e.dataTransfer.files[0])});
 st.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
 
-fetch('/api/health').then(function(r){return r.json()}).then(function(h){
-  var b=$('banner');
+// Server gratis yang sedang "tidur" bisa lambat menjawab; beri tahu pengguna bila lebih dari 3 detik.
+var wakeTimer=setTimeout(function(){var b=$('banner');b.hidden=false;
+  b.textContent='Menghubungi server... Server gratis bisa butuh sekitar satu menit untuk aktif lagi setelah lama tidak dipakai.'},3000);
+fetch(API+'/api/health').then(function(r){return r.json()}).then(function(h){
+  clearTimeout(wakeTimer);
+  var b=$('banner');b.hidden=true;
   if(!h.model_loaded){$('sideacc').textContent='-';$('sidemeta').textContent='Belum dilatih';b.hidden=false;b.textContent='Model belum dilatih. Jalankan train.py di folder proyek, lalu muat ulang halaman.';return}
   models=h.models||{standar:h};
-  if(!models[mode])mode=Object.keys(models)[0];
+  if(!models[mode])mode=(h.default_mode&&models[h.default_mode])?h.default_mode:Object.keys(models)[0];
   showModel();
   hasDetector=!!h.detector&&!!$('kind');
   if(hasDetector){
@@ -724,7 +732,10 @@ fetch('/api/health').then(function(r){return r.json()}).then(function(h){
         mode=b.dataset.mode;showModel();
         if(last)analyze(last.blob,last.name,null)})})}
   if(h.synthetic){b.hidden=false;b.textContent='Model ini dilatih dari data sintetis. Akurasinya tidak mewakili foto kopi asli. Latih ulang dengan dataset sungguhan.'}
-}).catch(function(){$('sidemeta').textContent='Server tidak terjangkau'});
+}).catch(function(){
+  clearTimeout(wakeTimer);$('sidemeta').textContent='Server tidak terjangkau';
+  var b=$('banner');b.hidden=false;
+  b.textContent='Server tidak bisa dihubungi'+(API?' ('+API+')':'')+'. Pastikan server Python sedang berjalan, lalu muat ulang halaman.'});
 render();showKind();route();
 </script>
 </body>

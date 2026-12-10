@@ -120,6 +120,20 @@ def test_api_mode_selection(trained):
         assert list(r.json()["features"]) == ["r_mean", "g_mean", "b_mean", "h_mean", "s_mean", "v_mean", "area"]
         h = client.get("/api/health").json()
         assert set(h["models"]) == {"standar", "jurnal"}
+        assert h["default_mode"] == "jurnal" and h["profile"] == "jurnal"
+        # Tanpa parameter mode, varian Jurnal dipakai.
+        r = client.post("/api/predict", files={"file": ("a.jpg", img, "image/jpeg")})
+        assert r.status_code == 200 and r.json()["mode"] == "jurnal"
+
+
+def test_default_mode_falls_back_when_jurnal_missing(trained):
+    out_dir, _ = trained
+    img = _jpeg(solid((30, 30, 190)))
+    with TestClient(app_main.app) as client:
+        client.app.state.models = _load(out_dir, "standar")
+        assert client.get("/api/health").json()["default_mode"] == "standar"
+        r = client.post("/api/predict", files={"file": ("a.jpg", img, "image/jpeg")})
+        assert r.status_code == 200 and r.json()["mode"] == "standar"
 
 
 def test_api_rejects_bad_input(trained):
@@ -232,6 +246,25 @@ def test_static_page_is_not_cached():
         assert page.status_code == 200
         assert page.headers["cache-control"] == "no-cache"
         assert "cache-control" not in client.get("/api/health").headers
+
+
+def test_cors_allows_github_pages_origin():
+    origin = "https://contoh.github.io"
+    with TestClient(app_main.app) as client:
+        r = client.get("/api/health", headers={"Origin": origin})
+        assert r.headers.get("access-control-allow-origin") in ("*", origin)
+        pre = client.options("/api/predict", headers={
+            "Origin": origin, "Access-Control-Request-Method": "POST"})
+        assert pre.status_code == 200
+        assert pre.headers.get("access-control-allow-origin") in ("*", origin)
+
+
+def test_page_uses_relative_paths_and_config():
+    with TestClient(app_main.app) as client:
+        html = client.get("/").text
+        assert '<script src="config.js"></script>' in html
+        assert 'src="/samples/' not in html and "fetch('/api" not in html
+        assert client.get("/config.js").status_code == 200
 
 
 def test_api_without_model_returns_503():
