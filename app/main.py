@@ -29,6 +29,10 @@ SAMPLE_DIR = BASE_DIR / "datasample"
 SAMPLE_CATEGORIES = ("mentah", "cukup_matang", "matang")
 EXPLAIN_THUMB = 160      # sisi terpanjang gambar contoh yang ditampilkan (piksel)
 EXPLAIN_ATTEMPTS = 30    # batas berkas yang dicoba per kategori bila ada yang gagal diekstrak
+MATANG_SCAN = 400        # berkas kategori matang yang dipindai untuk mencari contoh paling merah
+RED_HUE_MAX = 25.0       # derajat; merah di sekitar 0
+RED_HUE_MIN = 335.0      # derajat; merah di sekitar 360
+RED_MIN_SAT = 40.0       # persen; cukup pekat agar warna pucat tidak ikut terpilih
 
 
 class PredictResponse(BaseModel):
@@ -230,13 +234,100 @@ def predict(file: UploadFile = File(...), mode: str | None = Query(None)):
     )
 
 
+def _redness(feats) -> float:
+    """Skor kemerahan: makin tinggi bila R jauh di atas G dan B."""
+    r, g, b = feats.mean_rgb
+    return float((r - g) + (r - b))
+
+
+def _is_red(feats) -> bool:
+    h, s = feats.mean_hsv[0], feats.mean_hsv[1]
+    return (h >= RED_HUE_MIN or h <= RED_HUE_MAX) and s >= RED_MIN_SAT
+
+
+def _source_id(name: str) -> str:
+    """ID foto asli, supaya beberapa augmentasi dari foto yang sama tidak dihitung dobel."""
+    stem = name.rsplit(".", 1)[0]
+    idx = stem.lower().find("_jpg")          # berkas Roboflow: <foto>_jpg.rf_<hash>_<n>
+    if idx > 0:
+        return stem[:idx]
+    head, _, tail = stem.rpartition("_")     # cadangan: buang akhiran _<angka>
+    return head if head and tail.isdigit() else stem
+
+
+def _extract(path: Path, profile: str):
+    """Baca gambar dan ekstrak fiturnya. None bila gagal."""
+    try:
+        img = decode_image(path.read_bytes())
+        return img, extract_features(img, profile)
+    except (ImageError, NoFruitError, OSError):
+        return None
+
+
+def _encode_sample(category: str, path: Path, img, feats, profile: str) -> ExplainSample:
+    thumb = resize_max(img, EXPLAIN_THUMB)
+    ok, buf = cv2.imencode(".jpg", thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
+    image = ""
+    if ok:
+        image = "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+    return ExplainSample(
+        category=category,
+        label_name=LABEL_NAMES.get(category, category),
+        name=path.name,
+        image=image,
+        mean_rgb=list(feats.mean_rgb),
+        mean_hsv=list(feats.mean_hsv),
+        pixels=feats.pixels,
+        histogram=feats.histogram,
+        features={n: round(float(v), 4) for n, v in zip(FEATURE_NAMES[profile], feats.vector)},
+    )
+
+
+def _pick_first(files: list[Path], category: str, profile: str, samples: int) -> list[ExplainSample]:
+    picked: list[ExplainSample] = []
+    attempts = 0
+    for path in files:
+        if len(picked) >= samples or attempts >= EXPLAIN_ATTEMPTS:
+            break
+        attempts += 1
+        got = _extract(path, profile)
+        if got is not None:
+            picked.append(_encode_sample(category, path, got[0], got[1], profile))
+    return picked
+
+
+def _pick_red(files: list[Path], category: str, profile: str, samples: int) -> list[ExplainSample]:
+    """Pilih beberapa buah paling merah dari kategori matang (sumber berbeda)."""
+    cands = []
+    for path in files[:MATANG_SCAN]:
+        got = _extract(path, profile)
+        if got is None:
+            continue
+        img, feats = got
+        if not _is_red(feats):
+            continue
+        cands.append((_redness(feats), _source_id(path.name), path, img, feats))
+    cands.sort(key=lambda c: c[0], reverse=True)
+    picked: list[ExplainSample] = []
+    seen = set()
+    for _, sid, path, img, feats in cands:
+        if sid in seen:
+            continue
+        seen.add(sid)
+        picked.append(_encode_sample(category, path, img, feats, profile))
+        if len(picked) >= samples:
+            break
+    return picked
+
+
 @app.get("/api/explain", response_model=ExplainResponse)
 def explain(mode: str | None = Query(None), samples: int = Query(3, ge=1, le=6)):
     """Contoh gambar per tingkat kematangan beserta sebaran fitur warnanya.
 
     Dipakai halaman "Cara Kerja ML": tiap kategori (mentah, cukup matang, matang)
     diambil beberapa gambar dari folder datasample, lalu fiturnya diekstrak dengan
-    cara yang sama seperti saat memindai foto.
+    cara yang sama seperti saat memindai foto. Khusus kategori matang dipilih buah
+    yang benar-benar berwarna merah.
     """
     profile = mode if mode in PROFILES else PROFILE_JURNAL
     out: list[ExplainSample] = []
@@ -246,34 +337,13 @@ def explain(mode: str | None = Query(None), samples: int = Query(3, ge=1, le=6))
             continue
         files = sorted(p for p in folder.iterdir()
                        if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png"))
-        picked = 0
-        attempts = 0
-        for path in files:
-            if picked >= samples or attempts >= EXPLAIN_ATTEMPTS:
-                break
-            attempts += 1
-            try:
-                img = decode_image(path.read_bytes())
-                feats = extract_features(img, profile)
-            except (ImageError, NoFruitError, OSError):
-                continue
-            thumb = resize_max(img, EXPLAIN_THUMB)
-            ok, buf = cv2.imencode(".jpg", thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
-            if not ok:
-                continue
-            image = "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
-            out.append(ExplainSample(
-                category=category,
-                label_name=LABEL_NAMES.get(category, category),
-                name=path.name,
-                image=image,
-                mean_rgb=list(feats.mean_rgb),
-                mean_hsv=list(feats.mean_hsv),
-                pixels=feats.pixels,
-                histogram=feats.histogram,
-                features={n: round(float(v), 4) for n, v in zip(FEATURE_NAMES[profile], feats.vector)},
-            ))
-            picked += 1
+        if category == "matang":
+            chosen = _pick_red(files, category, profile, samples)
+            if not chosen:                       # cadangan bila tak ada yang lolos filter merah
+                chosen = _pick_first(files, category, profile, samples)
+        else:
+            chosen = _pick_first(files, category, profile, samples)
+        out.extend(chosen)
     return ExplainResponse(mode=profile, bins=HIST_BINS,
                            categories=list(SAMPLE_CATEGORIES), samples=out)
 
