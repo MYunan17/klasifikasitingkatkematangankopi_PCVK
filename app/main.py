@@ -1,11 +1,13 @@
 """API dan web Kopi Matang (FastAPI)."""
 from __future__ import annotations
 
+import base64
 import json
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import cv2
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +23,12 @@ MODEL_DIR = Path(os.environ.get("KOPI_MODEL_DIR", BASE_DIR))
 STATIC_DIR = BASE_DIR / "static"
 MAX_BYTES = 5 * 1024 * 1024
 DEFAULT_PROFILE = PROFILE_JURNAL  # varian yang dipakai bila permintaan tidak menyebut mode
+
+# Folder contoh untuk halaman "Cara Kerja ML": tiap kategori diambil beberapa gambar.
+SAMPLE_DIR = BASE_DIR / "datasample"
+SAMPLE_CATEGORIES = ("mentah", "cukup_matang", "matang")
+EXPLAIN_THUMB = 160      # sisi terpanjang gambar contoh yang ditampilkan (piksel)
+EXPLAIN_ATTEMPTS = 30    # batas berkas yang dicoba per kategori bila ada yang gagal diekstrak
 
 
 class PredictResponse(BaseModel):
@@ -58,6 +66,25 @@ class DetectResponse(BaseModel):
     total: int
     summary: dict[str, int]
     fruits: list[FruitOut]
+
+
+class ExplainSample(BaseModel):
+    category: str
+    label_name: str
+    name: str
+    image: str                            # data URL base64, untuk ditampilkan di halaman
+    mean_rgb: list[int]
+    mean_hsv: list[float]
+    pixels: int
+    histogram: dict[str, list[float]]     # sebaran 6 kanal r, g, b, h, s, v (0-1)
+    features: dict[str, float]            # fitur yang masuk ke model (sesuai varian)
+
+
+class ExplainResponse(BaseModel):
+    mode: str
+    bins: int
+    categories: list[str]
+    samples: list[ExplainSample]
 
 
 def load_models() -> dict[str, RipenessModel]:
@@ -201,6 +228,54 @@ def predict(file: UploadFile = File(...), mode: str | None = Query(None)):
         histogram=feats.histogram,
         bins=HIST_BINS,
     )
+
+
+@app.get("/api/explain", response_model=ExplainResponse)
+def explain(mode: str | None = Query(None), samples: int = Query(3, ge=1, le=6)):
+    """Contoh gambar per tingkat kematangan beserta sebaran fitur warnanya.
+
+    Dipakai halaman "Cara Kerja ML": tiap kategori (mentah, cukup matang, matang)
+    diambil beberapa gambar dari folder datasample, lalu fiturnya diekstrak dengan
+    cara yang sama seperti saat memindai foto.
+    """
+    profile = mode if mode in PROFILES else PROFILE_JURNAL
+    out: list[ExplainSample] = []
+    for category in SAMPLE_CATEGORIES:
+        folder = SAMPLE_DIR / category
+        if not folder.is_dir():
+            continue
+        files = sorted(p for p in folder.iterdir()
+                       if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png"))
+        picked = 0
+        attempts = 0
+        for path in files:
+            if picked >= samples or attempts >= EXPLAIN_ATTEMPTS:
+                break
+            attempts += 1
+            try:
+                img = decode_image(path.read_bytes())
+                feats = extract_features(img, profile)
+            except (ImageError, NoFruitError, OSError):
+                continue
+            thumb = resize_max(img, EXPLAIN_THUMB)
+            ok, buf = cv2.imencode(".jpg", thumb, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
+            if not ok:
+                continue
+            image = "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode("ascii")
+            out.append(ExplainSample(
+                category=category,
+                label_name=LABEL_NAMES.get(category, category),
+                name=path.name,
+                image=image,
+                mean_rgb=list(feats.mean_rgb),
+                mean_hsv=list(feats.mean_hsv),
+                pixels=feats.pixels,
+                histogram=feats.histogram,
+                features={n: round(float(v), 4) for n, v in zip(FEATURE_NAMES[profile], feats.vector)},
+            ))
+            picked += 1
+    return ExplainResponse(mode=profile, bins=HIST_BINS,
+                           categories=list(SAMPLE_CATEGORIES), samples=out)
 
 
 app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
